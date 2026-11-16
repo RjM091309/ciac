@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite dev --port 2500",
     "dev:all": "concurrently -n web,server -c cyan,magenta \"npm run dev\" \"npm --prefix server run dev\"",
-    "start": "vite preview --port 2500",
+    "start": "vite preview --port 2500 --host 127.0.0.1",
     "deploy:web": "bash scripts/deploy-web.sh",
     "build": "vite build",
     "preview": "vite preview",

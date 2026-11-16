@@ -170,7 +170,8 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT || 3100;
 // Listen immediately so Vite's /api proxy is not ECONNREFUSED while SQL
 // connect/schema (or a 15s timeout) is still running.
-app.listen(PORT, () => {
+// HOST (e.g. 127.0.0.1) keeps the API off the public interface when nginx fronts it; unset = all interfaces.
+app.listen(PORT, process.env.HOST || undefined, () => {
   console.log(`🚀 CIAC server running on http://localhost:${PORT}`);
 });
 
