@@ -274,6 +274,33 @@ export function UsersManagement({
     return hasChanged;
   }, [editing, form.email, form.first_name, form.middle_name, form.last_name, form.role_id, form.username, form.assessment_level, form.department_id, roles]);
 
+  // Required fields still empty; outlined in red once clicked and left, or all
+  // at once when Save is pressed with some missing.
+  const stillNeeded = useMemo(() => {
+    const need: [string, unknown][] = [
+      ['role_id', editing || form.role_id],
+      ['username', form.username.trim()],
+      ['email', form.email.trim()],
+      ['first_name', form.first_name.trim()],
+      ['last_name', form.last_name.trim()],
+    ];
+    return need.filter(([, ok]) => !ok).map(([key]) => key);
+  }, [editing, form.role_id, form.username, form.email, form.first_name, form.last_name]);
+  const [touchedReq, setTouchedReq] = useState<Record<string, boolean>>({});
+  const [showMissing, setShowMissing] = useState(false);
+  useEffect(() => {
+    if (isCreateOpen) return;
+    setTouchedReq({});
+    setShowMissing(false);
+  }, [isCreateOpen]);
+  const reqCtx = useMemo(
+    () => ({
+      isInvalid: (key: string) => Boolean(showMissing || touchedReq[key]) && stillNeeded.includes(key),
+      touch: (key: string) => setTouchedReq((p) => (p[key] ? p : { ...p, [key]: true })),
+    }),
+    [showMissing, touchedReq, stillNeeded],
+  );
+
   useEffect(() => {
     setPage(1);
   }, [searchQuery, pageSize]);
@@ -313,6 +340,14 @@ export function UsersManagement({
   }
 
   async function save() {
+    if (stillNeeded.length) {
+      setShowMissing(true);
+      const el = document.querySelector<HTMLElement>(`[data-req="${stillNeeded[0]}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true });
+      return;
+    }
+    if (!canSubmit) return;
     setSaving(true);
     setError(null);
     try {
@@ -788,7 +823,7 @@ export function UsersManagement({
         onClose={() => setIsCreateOpen(false)}
         onSave={save}
         saving={saving}
-        saveDisabled={!canSubmit}
+        saveDisabled={editing ? !canSubmit : false}
         footerNote={
           editing ? undefined : (
             <span className="block max-w-[22rem] leading-snug">
@@ -798,8 +833,9 @@ export function UsersManagement({
           )
         }
       >
+        <ReqContext.Provider value={reqCtx}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-          <Field label="Role" className={showAssessmentLevel ? undefined : 'sm:col-span-2'}>
+          <Field label={editing ? 'Role' : 'Role *'} req="role_id" className={showAssessmentLevel ? undefined : 'sm:col-span-2'}>
             <AppSelect
               options={roleOptions}
               value={form.role_id}
@@ -829,14 +865,14 @@ export function UsersManagement({
               isDisabled={saving}
             />
           </Field>
-          <Field label="Username">
+          <Field label="Username *" req="username">
             <input
               className="app-input"
               value={form.username}
               onChange={(e) => setForm((p) => ({ ...p, username: e.target.value }))}
             />
           </Field>
-          <Field label="Email">
+          <Field label="Email *" req="email">
             <input
               type="email"
               required
@@ -846,7 +882,7 @@ export function UsersManagement({
             />
           </Field>
           <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <Field label="First name *">
+            <Field label="First name *" req="first_name">
               <input
                 className="app-input"
                 value={form.first_name}
@@ -862,7 +898,7 @@ export function UsersManagement({
                 placeholder="e.g. Ilagan"
               />
             </Field>
-            <Field label="Surname *">
+            <Field label="Surname *" req="last_name">
               <input
                 className="app-input"
                 value={form.last_name}
@@ -887,6 +923,7 @@ export function UsersManagement({
             onChanged={() => refresh({ showLoading: false })}
           />
         ) : null}
+        </ReqContext.Provider>
       </SidePanel>
 
       <ConfirmModal
@@ -1029,10 +1066,47 @@ function NamePreview({ first, middle, last, roleName }: { first: string; middle:
   );
 }
 
-function Field({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
+/** Which required fields to outline in red (the New / Edit User form). */
+const ReqContext = React.createContext<{ isInvalid: (key: string) => boolean; touch: (key: string) => void } | null>(null);
+
+function Field({
+  label,
+  children,
+  className,
+  req,
+}: {
+  /** "Email *" — a trailing " *" shows as a red asterisk (required). */
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+  /** Id used to outline it in red while it's empty. */
+  req?: string;
+}) {
+  const required = /\s\*$/.test(label);
+  const text = required ? label.replace(/\s\*$/, '') : label;
+  const ctx = React.useContext(ReqContext);
+  const invalid = Boolean(req && ctx?.isInvalid(req));
   return (
-    <div className={cn('space-y-1', className)}>
-      <div className="text-[11px] font-semibold text-secondary uppercase tracking-widest">{label}</div>
+    <div
+      className={cn('space-y-1 scroll-mt-4', invalid && 'req-invalid', className)}
+      data-req={req}
+      onBlur={req && ctx ? () => ctx.touch(req) : undefined}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="text-[11px] font-semibold text-secondary uppercase tracking-widest">
+          {text}
+          {required ? (
+            <span className="ml-0.5" style={{ color: '#ef4444' }} aria-label="required">
+              *
+            </span>
+          ) : null}
+        </div>
+        {invalid ? (
+          <span className="shrink-0 text-[10px] font-medium" style={{ color: '#ef4444' }}>
+            Required
+          </span>
+        ) : null}
+      </div>
       {children}
     </div>
   );
