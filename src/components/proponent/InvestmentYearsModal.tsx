@@ -52,6 +52,7 @@ export function InvestmentYearsModal({
   years,
   currentYear,
   yearStart,
+  yearEnd,
   totals,
   disabled,
   format,
@@ -64,6 +65,8 @@ export function InvestmentYearsModal({
   currentYear: number;
   /** "Feb 26, 2026" for a year, or '' when the lease has no Start Term. */
   yearStart: (yearNo: number) => string;
+  /** The year's last day (the day before the next year starts), or ''. */
+  yearEnd: (yearNo: number) => string;
   totals: Record<FieldKey, string>;
   disabled?: boolean;
   format: { typing: (key: FieldKey, value: string) => string; leaving: (key: FieldKey, value: string) => string };
@@ -126,7 +129,7 @@ export function InvestmentYearsModal({
   ] as const;
 
   const range = year && yearStart(year.year_no)
-    ? `${yearStart(year.year_no)}${yearStart(year.year_no + 1) ? ` – ${yearStart(year.year_no + 1)}` : ''}`
+    ? `${yearStart(year.year_no)}${yearEnd(year.year_no) ? ` – ${yearEnd(year.year_no)}` : ''}`
     : '';
   const filledCount = years.filter(hasFigures).length;
 

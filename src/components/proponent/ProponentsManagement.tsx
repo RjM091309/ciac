@@ -1057,18 +1057,19 @@ function formatLeaseTerm(start?: string | null, end?: string | null): string | n
   const s = new Date(start);
   const e = new Date(end);
   if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime()) || e < s) return null;
-  let years = e.getFullYear() - s.getFullYear();
-  let months = e.getMonth() - s.getMonth();
-  let days = e.getDate() - s.getDate();
-  if (days < 0) {
-    months -= 1;
-    days += new Date(e.getFullYear(), e.getMonth(), 0).getDate();
-  }
-  if (months < 0) {
-    years -= 1;
-    months += 12;
-  }
-  return `${years}Y-${months}M-${days}D`;
+  // The End Term is the lease's last day, so it counts: one day past it is a
+  // whole term (Feb 26, 2004 → Feb 25, 2029 = 25Y-0M-0D, not 24Y-11M-30D).
+  e.setDate(e.getDate() + 1);
+  // Whole months first (a day-31 start clamps to the month's last day), then
+  // the days left — never negative.
+  let total = (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth());
+  const anchor = (n: number) => {
+    const last = new Date(s.getFullYear(), s.getMonth() + n + 1, 0).getDate();
+    return new Date(s.getFullYear(), s.getMonth() + n, Math.min(s.getDate(), last));
+  };
+  if (anchor(total) > e) total -= 1;
+  const days = Math.round((e.getTime() - anchor(total).getTime()) / 86400000);
+  return `${Math.floor(total / 12)}Y-${total % 12}M-${days}D`;
 }
 
 // Live thousand-separator formatting for currency-amount inputs (Capital
@@ -5857,6 +5858,12 @@ export function ProponentsManagement({
         years={investmentYearsShown}
         currentYear={currentLeaseYear}
         yearStart={(n) => (leaseStartYmd ? fmtDate(utcToYmd(addMonthsUtc(ymdToUtc(leaseStartYmd), (n - 1) * 12))) : '')}
+        yearEnd={(n) => {
+          if (!leaseStartYmd) return '';
+          const next = addMonthsUtc(ymdToUtc(leaseStartYmd), n * 12);
+          next.setUTCDate(next.getUTCDate() - 1);
+          return fmtDate(utcToYmd(next));
+        }}
         totals={{
           investment_commitment: investmentOverall.investment_commitment ? formatMoney(investmentOverall.investment_commitment) : '',
           investment_actual: investmentOverall.investment_actual ? formatMoney(investmentOverall.investment_actual) : '',
