@@ -536,6 +536,48 @@ export function LocatorUsersManagement({
       .catch(() => setSublessorOptions([]));
   }, [subleaseChosen, sublessorOptions]);
 
+  // New application: the required fields still empty, in form order — shown
+  // beside Submit so the user sees what's left (click one to jump to it).
+  const stillNeeded = useMemo(() => {
+    if (editing) return [] as { key: string; label: string }[];
+    const need: [string, string, unknown][] = [
+      ['username', 'Username', form.username.trim() && !fieldErrors.username],
+      ['email', 'Email', form.email.trim() && !fieldErrors.email],
+      ['contact_no', 'Contact number', form.contact_no.trim()],
+      ['contract_type_id', 'Type of contract', form.contract_type_id],
+      ['application_type', 'Industry type', form.application_type.trim()],
+      ...(subleaseChosen ? ([['sublessor_id', 'Sub-lessee of', form.sublessor_id]] as [string, string, unknown][]) : []),
+      ['business_name', 'Business name', form.business_name.trim()],
+      ['nationality', 'Nationality', form.nationality.trim()],
+      ['address', 'Principal address', form.address.trim()],
+    ];
+    return need.filter(([, , ok]) => !ok).map(([key, label]) => ({ key, label }));
+  }, [editing, form, fieldErrors.username, fieldErrors.email, subleaseChosen]);
+
+  const jumpTo = (key: string) => {
+    const el = document.querySelector<HTMLElement>(`[data-req="${key}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.querySelector<HTMLElement>('input, textarea, button')?.focus({ preventScroll: true });
+  };
+
+  // Red border on a required field left empty: once it's been clicked and
+  // left, or for all of them when Submit is pressed with some missing.
+  const [touchedReq, setTouchedReq] = useState<Record<string, boolean>>({});
+  const [showMissing, setShowMissing] = useState(false);
+  useEffect(() => {
+    if (isCreateOpen) return;
+    setTouchedReq({});
+    setShowMissing(false);
+  }, [isCreateOpen]);
+  const reqCtx = useMemo(
+    () => ({
+      isInvalid: (key: string) => Boolean(showMissing || touchedReq[key]) && stillNeeded.some((f) => f.key === key),
+      touch: (key: string) => setTouchedReq((p) => (p[key] ? p : { ...p, [key]: true })),
+    }),
+    [showMissing, touchedReq, stillNeeded],
+  );
+
   const canSubmit = useMemo(() => {
     const username = form.username.trim();
     const email = form.email.trim();
@@ -680,6 +722,12 @@ export function LocatorUsersManagement({
   }
 
   async function save(asDraft = false) {
+    if (!editing && stillNeeded.length) {
+      setShowMissing(true);
+      jumpTo(stillNeeded[0].key);
+      return;
+    }
+    if (!canSubmit) return;
     if (!locatorRole) {
       toast.error('No Locator role found — set it up in Manage Roles first.');
       return;
@@ -1255,14 +1303,16 @@ export function LocatorUsersManagement({
         onClose={() => setIsCreateOpen(false)}
         onSave={() => save(false)}
         saving={saving}
-        saveDisabled={!canSubmit}
+        saveDisabled={editing ? !canSubmit : Boolean(checkingField)}
         saveLabel={editing ? 'Save' : 'Submit Application'}
         secondaryLabel={editing ? undefined : 'Save as draft'}
         onSecondary={editing ? undefined : () => save(true)}
       >
+        <ReqContext.Provider value={reqCtx}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Field
-            label="Username"
+            label="Username *"
+            req="username"
             error={fieldErrors.username}
             hint={editing ? null : checkingField === 'username' ? 'Checking availability…' : null}
           >
@@ -1305,7 +1355,7 @@ export function LocatorUsersManagement({
               onChange={(e) => setForm((p) => ({ ...p, full_name: e.target.value }))}
             />
           </Field>
-          <Field label="Email" error={fieldErrors.email} hint={checkingField === 'email' ? 'Checking availability…' : null}>
+          <Field label="Email *" req="email" error={fieldErrors.email} hint={checkingField === 'email' ? 'Checking availability…' : null}>
             <input
               type="email"
               required
@@ -1318,7 +1368,7 @@ export function LocatorUsersManagement({
               style={fieldErrors.email ? { borderColor: '#ef4444' } : undefined}
             />
           </Field>
-          <Field label={editing ? 'Contact number' : 'Contact number *'}>
+          <Field label={editing ? 'Contact number' : 'Contact number *'} req="contact_no">
             <input
               className="app-input"
               value={form.contact_no}
@@ -1330,7 +1380,7 @@ export function LocatorUsersManagement({
           </Field>
           {/* Type of contract sits beside the lease term (short-term leases). */}
           {!editing ? (
-            <Field label="Type of contract *">
+            <Field label="Type of contract *" req="contract_type_id">
               <AppSelect
                 isClearable={false}
                 options={contractTypeOptions}
@@ -1348,7 +1398,7 @@ export function LocatorUsersManagement({
             />
           </Field>
           {!editing ? (
-            <Field label="Industry Type *">
+            <Field label="Industry Type *" req="application_type">
               <AppSelect
                 isClearable={false}
                 options={
@@ -1372,7 +1422,7 @@ export function LocatorUsersManagement({
           </Field>
           {subleaseChosen ? (
             <div className="sm:col-span-2">
-              <Field label="Sub-lessee of (locator) *">
+              <Field label="Sub-lessee of (locator) *" req="sublessor_id">
                 <AppSelect
                   options={sublessorOptions ?? []}
                   value={form.sublessor_id}
@@ -1401,7 +1451,7 @@ export function LocatorUsersManagement({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 items-start">
             <div className="sm:col-span-2">
-              <Field label={editing ? 'Business name' : 'Business name *'}>
+              <Field label={editing ? 'Business name' : 'Business name *'} req="business_name">
                 <input
                   className="app-input"
                   value={form.business_name}
@@ -1418,7 +1468,7 @@ export function LocatorUsersManagement({
               ) : null}
             </div>
             {/* The proponent's own nationality (B-13), as on Registered Locator. */}
-            <Field label={editing ? 'Nationality' : 'Nationality *'}>
+            <Field label={editing ? 'Nationality' : 'Nationality *'} req="nationality">
               {/* Plain AppSelect, like the form's other dropdowns; same list as
                   Registered Locator (an older value not in it still shows). */}
               <AppSelect
@@ -1437,7 +1487,7 @@ export function LocatorUsersManagement({
             </Field>
             </div>
             <div className="sm:col-span-2">
-              <Field label={editing ? 'Principal Address' : 'Principal Address *'}>
+              <Field label={editing ? 'Principal Address' : 'Principal Address *'} req="address">
                 <AddressAutocomplete
                   value={form.address}
                   onChange={(address) => setForm((p) => ({ ...p, address }))}
@@ -1459,7 +1509,7 @@ export function LocatorUsersManagement({
               </Field>
             </div>
             <div className="sm:col-span-2">
-              <Field label="Preferred lot area and location">
+              <Field label="Location / Landmark">
                 <input
                   className="app-input"
                   value={form.location}
@@ -1475,6 +1525,7 @@ export function LocatorUsersManagement({
         {editing ? (
           <TotpSection user={editing} onChanged={() => refresh({ showLoading: false })} />
         ) : null}
+        </ReqContext.Provider>
       </SidePanel>
 
       <SidePanel
@@ -1627,7 +1678,7 @@ export function LocatorUsersManagement({
                   </Field>
                 </div>
                 <div className="sm:col-span-2">
-                  <Field label="Preferred lot area and location">
+                  <Field label="Location / Landmark">
                     <input
                       className="app-input"
                       value={continuingDraft.location}
@@ -2018,20 +2069,49 @@ function StatCard({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** Which required fields to outline in red (the New Application form). */
+const ReqContext = React.createContext<{ isInvalid: (key: string) => boolean; touch: (key: string) => void } | null>(null);
+
 function Field({
   label,
   error,
   hint,
+  req,
   children,
 }: {
+  /** "Email *" — a trailing " *" shows as a red asterisk (required). */
   label: string;
   error?: string | null;
   hint?: string | null;
+  /** Id the "still needed" list in the footer jumps to. */
+  req?: string;
   children: React.ReactNode;
 }) {
+  const required = /\s\*$/.test(label);
+  const text = required ? label.replace(/\s\*$/, '') : label;
+  const ctx = React.useContext(ReqContext);
+  const invalid = Boolean(req && ctx?.isInvalid(req));
   return (
-    <div className="space-y-1">
-      <div className="text-[11px] font-semibold text-secondary uppercase tracking-widest">{label}</div>
+    <div
+      className={`space-y-1 scroll-mt-4${invalid ? ' req-invalid' : ''}`}
+      data-req={req}
+      onBlur={req && ctx ? () => ctx.touch(req) : undefined}
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <div className="text-[11px] font-semibold text-secondary uppercase tracking-widest">
+          {text}
+          {required ? (
+            <span className="ml-0.5" style={{ color: '#ef4444' }} aria-label="required">
+              *
+            </span>
+          ) : null}
+        </div>
+        {invalid && !error ? (
+          <span className="shrink-0 text-[10px] font-medium" style={{ color: '#ef4444' }}>
+            Required
+          </span>
+        ) : null}
+      </div>
       {children}
       {error ? (
         <p className="text-[10px] font-medium" style={{ color: '#ef4444' }}>

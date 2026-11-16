@@ -429,7 +429,7 @@ export function ProponentInfoTab({
 
           <Section title="Location & Contact" icon={Phone}>
             <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-4">
-              <Cell label="Location / Landmark (Preferred Lot Area) *" bad={bad('location')}>
+              <Cell label="Location / Landmark *" bad={bad('location')}>
                 <input
                   className={input}
                   placeholder="e.g. G Puyat, Bertaphil V"

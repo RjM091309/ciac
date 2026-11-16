@@ -26,4 +26,4 @@ ecosystem.config.cjs
 # Client documents (real names, IDs) — the template the system uses is server/templates/
 docs/*.docx
 dist-next/
-dist-prev/
+dist-old/

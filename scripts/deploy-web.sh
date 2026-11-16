@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the frontend served by `vite preview` (pm2 "ciac-dev") without
+# Rebuild the frontend that nginx serves straight from dist/ without
 # taking the site down: build into dist-next/, then swap it in.
 #
 # - A plain `vite build` empties dist/ first, so the live site would serve
@@ -18,10 +18,11 @@ if [ -d dist/assets ]; then
   find dist-next/assets -type f -mtime +14 -delete
 fi
 
-rm -rf dist-prev
-[ -d dist ] && mv dist dist-prev
+# Swap in the new build; the old one is removed (only dist/ is kept).
+[ -d dist ] && mv dist dist-old
 mv dist-next dist
+rm -rf dist-old
 
-# No restart needed: vite preview serves dist/ straight from disk on every
-# request (sirv dev mode), so the swapped-in files are live immediately.
-echo "Frontend deployed (previous build kept in dist-prev/)."
+# No restart needed: nginx reads dist/ from disk on every
+# request, so the swapped-in files are live immediately.
+echo "Frontend deployed."
