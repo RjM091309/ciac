@@ -509,7 +509,7 @@ export function LocatorUsersManagement({
     return Array.from({ length: end - adjustedStart + 1 }, (_, i) => adjustedStart + i);
   }, [page, totalPages]);
 
-  // A sub-lessee (Industry Type "Sublease" or a Sublease Type of Contract —
+  // A sub-lessee (Industry Type "Sublease" or a Type of Contract naming a sublease —
   // the Registered Locator's rule) needs the locator it sub-leases from.
   const subleaseChosen =
     !editing &&
@@ -518,7 +518,7 @@ export function LocatorUsersManagement({
         .replace(/\s+/g, ' ')
         .trim()
         .toUpperCase()
-        .startsWith('SUBLEASE'));
+        .includes('SUBLEASE'));
   const [sublessorOptions, setSublessorOptions] = useState<{ value: string; label: string; detail: string }[] | null>(null);
   useEffect(() => {
     if (!subleaseChosen || sublessorOptions) return;

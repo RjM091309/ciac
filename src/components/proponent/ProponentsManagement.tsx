@@ -413,10 +413,12 @@ type ContractTypeOption = {
 function newLocatorTitle(contractTypeName: string | null | undefined): string {
   // Extra spaces are ignored ("DIRECT  LEASE" as typed in File Maintenance).
   const name = String(contractTypeName || '').replace(/\s+/g, ' ').trim().toUpperCase();
-  if (name === 'DIRECT LEASE' || name === 'SHORT TERM LEASE') return 'New Lessee';
+  // Sublease first ("APPROVAL / CONFIRMATION OF SUBLEASE AGREEMENT" also say "LEASE AGREEMENT").
+  if (name.includes('SUBLEASE') || name.includes('SUB-LEASE')) return 'Sub Lessee';
   if (name === 'MOA' || name.includes('(MOA)') || name.startsWith('MEMORANDUM OF AGREEMENT')) return 'New Development Partner';
   if (name === 'MOU' || name.includes('(MOU)') || name.startsWith('MEMORANDUM OF UNDERSTANDING')) return 'New Lessee (Supplemental)';
-  if (name.startsWith('SUBLEASE')) return 'Sub Lessee';
+  // Lease Agreement, Short-Term Lease Agreement, Amendment to the Lease Agreement (and the older names).
+  if (name.includes('LEASE')) return 'New Lessee';
   return 'New Locator';
 }
 

@@ -7,7 +7,7 @@
 
   What it does
     1. dbo.type_of_contract table   (id, name + the standard audit columns; name is unique)
-    2. seeds the 5 starter types ONLY when the table is empty — once it has rows the list
+    2. seeds the 7 starter types ONLY when the table is empty — once it has rows the list
        belongs to File Maintenance (admins rename them; requirements/applications point at
        those ids), so nothing is inserted next to, renamed or deleted
     3. contracts.contract_type_id + FK -> type_of_contract(id), when dbo.contracts exists
@@ -38,11 +38,13 @@ IF NOT EXISTS (SELECT 1 FROM dbo.type_of_contract)
   INSERT INTO dbo.type_of_contract (name)
   SELECT v.name
   FROM (VALUES
-    (N'DIRECT LEASE'),
-    (N'SHORT TERM LEASE'),
-    (N'SUBLEASE AGREEMENT'),
-    (N'MEMORANDUM OF UNDERSTANDING (MOU)'),
-    (N'MEMORANDUM OF AGREEMENT (MOA)')
+    (N'LEASE AGREEMENT'),
+    (N'SHORT-TERM LEASE AGREEMENT'),
+    (N'APPROVAL OF SUBLEASE AGREEMENT'),
+    (N'CONFIRMATION OF SUBLEASE AGREEMENT'),
+    (N'AMENDMENT TO THE LEASE AGREEMENT'),
+    (N'MEMORANDUM OF AGREEMENT (MOA)'),
+    (N'MEMORANDUM OF UNDERSTANDING (MOU)')
   ) AS v(name);
 GO
 

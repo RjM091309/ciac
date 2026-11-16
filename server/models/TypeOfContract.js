@@ -14,12 +14,53 @@ function toInt(v) {
 // matches no requirement — the exact "0 requirements" discrepancy.
 // Kept in sync with server/sql/002_type_of_contract.sql.
 const DEFAULT_NAMES = [
-  "DIRECT LEASE",
-  "SHORT TERM LEASE",
-  "SUBLEASE AGREEMENT",
-  "MEMORANDUM OF UNDERSTANDING (MOU)",
+  "LEASE AGREEMENT",
+  "SHORT-TERM LEASE AGREEMENT",
+  "APPROVAL OF SUBLEASE AGREEMENT",
+  "CONFIRMATION OF SUBLEASE AGREEMENT",
+  "AMENDMENT TO THE LEASE AGREEMENT",
   "MEMORANDUM OF AGREEMENT (MOA)",
+  "MEMORANDUM OF UNDERSTANDING (MOU)",
 ];
+
+// CIAC's Type of Contract list (Nov 2026): the old names are renamed in place
+// (same id, so locators, applications and requirements keep pointing at them)
+// and the two new types are added — once, in the run that renames
+// "SUBLEASE AGREEMENT". Never touches a name an admin set afterwards.
+const RENAMES = [
+  ["DIRECT LEASE", "LEASE AGREEMENT"],
+  ["SHORT TERM LEASE", "SHORT-TERM LEASE AGREEMENT"],
+  ["SUBLEASE AGREEMENT", "APPROVAL OF SUBLEASE AGREEMENT"],
+];
+const ADDED_WITH_RENAME = ["CONFIRMATION OF SUBLEASE AGREEMENT", "AMENDMENT TO THE LEASE AGREEMENT"];
+
+async function applyRenames() {
+  try {
+    let subleaseRenamed = false;
+    for (const [from, to] of RENAMES) {
+      const r = await updateData(
+        `UPDATE dbo.type_of_contract SET name = @param1, updated_at = GETDATE()
+         WHERE name = @param0 AND NOT EXISTS (SELECT 1 FROM dbo.type_of_contract WHERE name = @param1)`,
+        [from, to]
+      );
+      const n = Array.isArray(r?.rowsAffected) ? r.rowsAffected[0] : r?.rowsAffected ?? r ?? 0;
+      if (n > 0) console.log(`Type of Contract renamed: ${from} -> ${to}`);
+      if (from === "SUBLEASE AGREEMENT" && n > 0) subleaseRenamed = true;
+    }
+    if (subleaseRenamed) {
+      for (const name of ADDED_WITH_RENAME) {
+        await updateData(
+          `IF NOT EXISTS (SELECT 1 FROM dbo.type_of_contract WHERE name = @param0)
+             INSERT INTO dbo.type_of_contract (name) VALUES (@param0)`,
+          [name]
+        );
+        console.log(`Type of Contract added: ${name}`);
+      }
+    }
+  } catch (error) {
+    console.error("Type of Contract rename failed:", error.message);
+  }
+}
 
 let defaultsSeeded = false;
 
@@ -113,6 +154,7 @@ async function createSchema() {
   `);
   await seedDefaults();
   await fixSpacedNames();
+  await applyRenames();
 }
 
 function mapRow(row) {
