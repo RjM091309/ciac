@@ -124,7 +124,7 @@ const DATASETS = {
       tin: { label: "TIN", sql: "p.tin", decrypt: true },
       address: { label: "Principal Address", sql: "p.address" },
       lease_address: { label: "Lease Address", sql: "p.lease_address" },
-      location: { label: "Location", sql: "p.location" },
+      location: { label: "Location / Landmark", sql: "p.location" },
       land_use: { label: "Land Use", sql: "lu.name" },
       contact_no: { label: "Contact No.", sql: "p.contact_no" },
       business_activities: { label: "Business Activities", sql: "p.business_activities" },

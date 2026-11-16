@@ -4799,7 +4799,7 @@ export function ProponentsManagement({
                     </Field>
                   </div>
                   <div className="flex-1">
-                    <Field compact label="Location">
+                    <Field compact label="Location / Landmark">
                       <div className="app-form-control app-form-control-sm p-0 overflow-hidden flex items-stretch">
                         <input
                           className="flex-1 min-w-0 border-0 bg-transparent outline-none px-2 py-1"

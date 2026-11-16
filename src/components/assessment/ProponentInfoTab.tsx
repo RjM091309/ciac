@@ -56,7 +56,7 @@ const REQUIRED: { key: keyof Profile; label: string }[] = [
   { key: 'business_name', label: 'Business Name' },
   { key: 'address', label: 'Principal Address' },
   { key: 'lease_address', label: 'Lease Address' },
-  { key: 'location', label: 'Location' },
+  { key: 'location', label: 'Location / Landmark' },
   { key: 'land_use_id', label: 'Land Use' },
   { key: 'proposed_lease_term_years', label: 'Proposed Lease Term' },
   { key: 'contact_no', label: 'Contact No.' },
@@ -429,7 +429,7 @@ export function ProponentInfoTab({
 
           <Section title="Location & Contact" icon={Phone}>
             <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2 @4xl:grid-cols-4">
-              <Cell label="Location (Preferred Lot Area) *" bad={bad('location')}>
+              <Cell label="Location / Landmark (Preferred Lot Area) *" bad={bad('location')}>
                 <input
                   className={input}
                   placeholder="e.g. G Puyat, Bertaphil V"
