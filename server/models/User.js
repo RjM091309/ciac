@@ -348,6 +348,7 @@ async function listUsers() {
     ...nameParts(u),
     is_active: u.is_active,
     is_locked: Boolean(u.locked_until && new Date(u.locked_until).getTime() > now),
+    locked_until: u.locked_until && new Date(u.locked_until).getTime() > now ? u.locked_until : null,
     assessment_level: normalizeAssessmentLevel(u.assessment_level),
     department_id: u.department_id ?? null,
     department_name: u.department_name ?? null,

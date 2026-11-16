@@ -1,3 +1,4 @@
+import { LockedBadge } from './LockedBadge';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Ban, KeyRound, LogOut, Pencil, RotateCcw, Search, ShieldCheck, ShieldOff, Smartphone, UserX, X } from 'lucide-react';
 import { cn } from '../../lib/utils';
@@ -41,6 +42,7 @@ type UserRow = {
   is_active: number;
   status?: AccountStatus;
   is_locked?: boolean;
+  locked_until?: string | null;
   totp_enabled?: number;
   created_at?: string | null;
   updated_at?: string | null;
@@ -971,6 +973,9 @@ export function LocatorUsersManagement({
   }
 
   function renderStatusBadges(u: UserRow) {
+    // Locked (wrong passwords) replaces "Active" — one chip.
+    if (u.is_locked && u.is_active === 1 && u.status !== 'SUSPENDED' && u.status !== 'PENDING')
+      return <LockedBadge until={u.locked_until} />;
     return (
       <>
         <span
@@ -994,15 +999,6 @@ export function LocatorUsersManagement({
                 ? 'Active'
                 : 'Deactivated'}
         </span>
-        {u.is_locked && (
-          <span
-            className="ml-1.5 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold"
-            style={{ backgroundColor: 'rgba(239,68,68,.14)', color: 'rgba(239,68,68,.95)' }}
-            title="Locked out from repeated failed login attempts"
-          >
-            Locked
-          </span>
-        )}
       </>
     );
   }
