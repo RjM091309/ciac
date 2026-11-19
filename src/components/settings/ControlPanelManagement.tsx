@@ -89,6 +89,8 @@ function widgetDescription(key: string, queue: QueueKind): string {
       return 'Average turnaround, open items, and the oldest open one';
     case 'dashboard:requirements':
       return 'Requirement completion by category';
+    case 'dashboard:commitment':
+      return "Registered Locators' investment and employees vs committed, and how many are fully complied (officers: their own)";
     case 'dashboard:quick-tasks':
       return "Each user's own to-do list — nobody else sees it";
     case 'dashboard:compliance:alarm':

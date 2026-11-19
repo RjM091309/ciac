@@ -8,10 +8,11 @@ import {
   PerformanceCard,
   PipelineChartCard,
   QuickTasksCard,
-  RequirementsOverviewCard,
+  PerformanceCommitmentCard,
   StatusBreakdownCard,
   type AttentionItem,
   type CategoryCompletion,
+  type CommitmentSummary,
   type StatusBreakdown,
   type TrendPoint,
   type Trends,
@@ -32,6 +33,7 @@ export type AdminDashboardData = {
   monthlyTrend: TrendPoint[];
   trends?: Trends;
   categoryCompletion: CategoryCompletion[];
+  commitment?: CommitmentSummary | null;
   turnaround?: Turnaround;
   attention?: AttentionItem[];
   /** Compliance roll-up + expiry alarm (ComplianceInspection.getComplianceDashboard). */
@@ -318,9 +320,8 @@ export function Dashboard({ data, navigate }: { data: AdminDashboardData | null;
         </div>
 
         {/* Insights Card on the right, same row height */}
-        <RequirementsOverviewCard
-          categoryCompletion={categoryCompletion}
-          overall={requirements}
+        <PerformanceCommitmentCard
+          commitment={data?.commitment ?? null}
           navigate={navigate}
           sizing="viewport"
           className="col-span-12 xl:col-span-4 touch-landscape-top-right"

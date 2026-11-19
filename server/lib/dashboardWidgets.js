@@ -43,6 +43,8 @@ const WIDGETS = [
   { key: "dashboard:pipeline", label: "Application Pipeline", group: "insights", requiresAnyMenu: [] },
   { key: "dashboard:performance", label: "Processing Performance", group: "insights", requiresAnyMenu: [] },
   { key: "dashboard:requirements", label: "Requirements Overview", group: "insights", requiresAnyMenu: REQUIREMENT_MENUS },
+  // Registered Locators' investment / employees / compliance vs commitment — any role.
+  { key: "dashboard:commitment", label: "Performance Commitment", group: "insights", requiresAnyMenu: [] },
   { key: "dashboard:quick-tasks", label: "Quick Tasks", group: "tools", requiresAnyMenu: [] },
   // Compliance (roles with Inspections & Monitoring — the Compliance Officer).
   { key: "dashboard:compliance:alarm", label: "Compliance Alert", group: "compliance", requiresAnyMenu: COMPLIANCE_MENUS },

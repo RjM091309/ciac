@@ -1,4 +1,5 @@
 const Workflow = require("../models/ApplicationWorkflow");
+const { performanceCommitment } = require("../lib/performanceCommitment");
 const Proponent = require("../models/Proponent");
 const Role = require("../models/Role");
 const ControlPanelPermission = require("../models/ControlPanelPermission");
@@ -553,6 +554,13 @@ async function buildStaffDashboard({ user, sidebarPermissions, widgetPermissions
     data.canOpenRequirements = menus.has("applications:requirements");
   }
 
+  // Performance Commitment (any role): Registered Locators' investment,
+  // employees and compliance vs what they committed. Level 2 Account Officer =
+  // their own locators.
+  if (widgets["dashboard:commitment"]) {
+    data.commitment = await performanceCommitment(aoProponentIds);
+  }
+
   if (widgets["dashboard:expiry"] && queue === "approval") {
     data.leaseExpiry = await buildLeaseExpiry({ proponentIds: aoProponentIds, menus });
     data.isManager = isManager;
@@ -688,12 +696,13 @@ exports.getMyDashboard = async (req, res) => {
       // every proponent) instead of its own scoped view. Not just an
       // "OFFICER can't be renamed" problem — a real data-exposure bug for
       // any custom role the moment a user was assigned to it.
-      const [applications, proponents, categoryCompletion, turnaround, expiryItems] = await Promise.all([
+      const [applications, proponents, categoryCompletion, turnaround, expiryItems, commitment] = await Promise.all([
         Workflow.listAllApplicationsWithProgress(),
         Proponent.listProponents(),
         Workflow.getRequirementCompletionByCategory(),
         Workflow.getApplicationTurnaroundStats(),
         buildExpiryAttentionItems(ATTENTION_MAX),
+        performanceCommitment(),
       ]);
       // Same merge the Approval-queue staff dashboard does — admin's "Needs
       // Attention" also surfaces permits/contracts about to expire.
@@ -703,6 +712,7 @@ exports.getMyDashboard = async (req, res) => {
         data: {
           ...summarizeAdmin(applications, proponents),
           categoryCompletion,
+          commitment,
           turnaround,
           attention: [...expiryItems, ...attentionQueue(applications, { limit: ATTENTION_MAX })].slice(0, ATTENTION_MAX),
           compliance: await ComplianceInspection.getComplianceDashboard(),

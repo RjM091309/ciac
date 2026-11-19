@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, Calendar, CalendarClock, Check, CircleDot, Gauge, Plus, Trash2 } from 'lucide-react';
+import { AlertTriangle, Calendar, CalendarClock, Check, CircleDot, Gauge, Plus, ShieldCheck, Trash2, TrendingUp, Users } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { toast } from 'sonner';
@@ -20,6 +20,13 @@ export type Trends = {
   yearly: TrendPoint[];
 };
 export type CategoryCompletion = { category_name: string; total: number; verified: number };
+/** Registered Locators vs what they committed (server/lib/performanceCommitment.js). */
+export type CommitmentSummary = {
+  locators: number;
+  investment: { committed: number; actual: number; locators: number };
+  employees: { committed: number; actual: number; locators: number };
+  compliance: { compliant: number; total: number };
+};
 export type Turnaround = {
   avgTurnaroundDays: number | null;
   completedCount: number;
@@ -445,6 +452,140 @@ export function RequirementsOverviewCard({
             ) : (
               <p className="text-xs text-secondary">No requirement categories with data yet.</p>
             )}
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/* ------------------------- Performance Commitment ------------------------ */
+
+const pesoShort = (n: number) => {
+  const abs = Math.abs(n);
+  if (abs >= 1e9) return `₱${(n / 1e9).toFixed(abs >= 1e10 ? 0 : 1)}B`;
+  if (abs >= 1e6) return `₱${(n / 1e6).toFixed(abs >= 1e7 ? 0 : 1)}M`;
+  if (abs >= 1e3) return `₱${(n / 1e3).toFixed(0)}K`;
+  return `₱${Math.round(n).toLocaleString('en-US')}`;
+};
+const pctOf = (part: number, whole: number) => (whole > 0 ? Math.min(100, Math.round((part / whole) * 100)) : null);
+
+/**
+ * Registered Locators' Performance Commitment: investment and employees
+ * (actual vs committed — only locators with a commitment count) and how many
+ * locators are fully compliant. Same ring layout as Requirements Overview.
+ */
+export function PerformanceCommitmentCard({
+  commitment,
+  navigate,
+  sizing = 'container',
+  className,
+}: {
+  commitment?: CommitmentSummary | null;
+  navigate?: Navigate;
+  sizing?: 'viewport' | 'container';
+  className?: string;
+}) {
+  const c = commitment;
+  const rows = [
+    {
+      key: 'investment',
+      label: 'Investment',
+      icon: TrendingUp,
+      pct: c ? pctOf(c.investment.actual, c.investment.committed) : null,
+      detail: c && c.investment.locators
+        ? `${pesoShort(c.investment.actual)} of ${pesoShort(c.investment.committed)} · ${c.investment.locators} locator${c.investment.locators === 1 ? '' : 's'}`
+        : 'No commitments yet',
+    },
+    {
+      key: 'employees',
+      label: 'Employees',
+      icon: Users,
+      pct: c ? pctOf(c.employees.actual, c.employees.committed) : null,
+      detail: c && c.employees.locators
+        ? `${c.employees.actual.toLocaleString('en-US')} of ${c.employees.committed.toLocaleString('en-US')} hired · ${c.employees.locators} locator${c.employees.locators === 1 ? '' : 's'}`
+        : 'No commitments yet',
+    },
+    {
+      key: 'compliance',
+      label: 'Compliance',
+      icon: ShieldCheck,
+      pct: c ? pctOf(c.compliance.compliant, c.compliance.total) : null,
+      detail: c ? `${c.compliance.compliant} of ${c.compliance.total} locators fully complied` : '—',
+    },
+  ];
+  const known = rows.filter((r) => r.pct !== null).map((r) => r.pct as number);
+  const overall = known.length ? Math.round(known.reduce((a, b) => a + b, 0) / known.length) : 0;
+  const byViewport = sizing === 'viewport';
+  const open = navigate ? () => navigate('/applications/proponents') : undefined;
+
+  return (
+    <Card className={cn('flex flex-col', !byViewport && '@container', className)}>
+      <h4 className="text-base font-bold mb-0.5" style={{ color: 'var(--text)' }}>
+        Performance Commitment
+      </h4>
+      <p className={cn('text-xs text-secondary mb-3 sm:mb-4', byViewport && 'md:mb-6')}>
+        Actual vs committed{c ? ` · ${c.locators} registered locator${c.locators === 1 ? '' : 's'}` : ''}
+      </p>
+
+      <div
+        className={cn('flex-1 rounded-2xl p-3 sm:p-4 border flex flex-col', byViewport && 'md:p-6')}
+        style={{ backgroundColor: 'var(--control-bg)', borderColor: 'var(--border-subtle)' }}
+      >
+        <div className={cn('flex flex-col items-center gap-5', byViewport ? 'md:flex-row touch-landscape-requirements-row' : '@sm:flex-row')}>
+          <div
+            className={cn(
+              'relative w-28 h-28 shrink-0 flex items-center justify-center',
+              byViewport ? 'sm:w-36 sm:h-36 md:w-40 md:h-40' : '@sm:w-32 @sm:h-32'
+            )}
+          >
+            <svg className="w-full h-full" viewBox="0 0 240 240" preserveAspectRatio="xMidYMid meet">
+              {rows.map((r, i) => (
+                <RadialProgress key={r.key} value={r.pct ?? 0} radius={90 - i * 20} strokeWidth={12} color={RING_COLORS[i]} delay={i * 0.2} />
+              ))}
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+              <motion.span
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 0.8 }}
+                className="text-lg md:text-xl font-extrabold tracking-tight"
+                style={{ color: 'var(--text)' }}
+              >
+                {overall}%
+              </motion.span>
+              <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-secondary">overall</span>
+            </div>
+          </div>
+
+          <div className={cn('w-full min-w-0 space-y-4', byViewport ? 'md:flex-1 md:space-y-5' : '@sm:flex-1')}>
+            {rows.map((r, i) => {
+              const style = CATEGORY_ICON_COLORS[i];
+              const Icon = r.icon;
+              return (
+                <div
+                  key={r.key}
+                  {...clickableProps(open)}
+                  className={cn(
+                    'flex items-center justify-between gap-3 min-w-0 -mx-2 px-2 py-1 rounded-lg transition-colors',
+                    open && 'cursor-pointer hover:bg-[var(--surface-hover)]'
+                  )}
+                >
+                  <div className="flex items-center gap-3 min-w-0 flex-1">
+                    <div className={cn('p-2 rounded-full shrink-0', style.bgColor)}>
+                      <Icon size={16} className={style.color} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold leading-none mb-1" style={{ color: 'var(--text)' }}>
+                        {r.label}
+                      </p>
+                      <p className="text-[10px] text-secondary leading-snug">{r.detail}</p>
+                    </div>
+                  </div>
+                  <span className={cn('text-xs font-bold shrink-0 tabular-nums', style.color)}>{r.pct === null ? '—' : `${r.pct}%`}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>

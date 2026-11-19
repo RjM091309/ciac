@@ -13,9 +13,11 @@ import {
   PipelineChartCard,
   QuickTasksCard,
   RequirementsOverviewCard,
+  PerformanceCommitmentCard,
   StatusBreakdownCard,
   type AttentionItem,
   type CategoryCompletion,
+  type CommitmentSummary,
   type LeaseExpiry,
   type StatusBreakdown,
   type Trends,
@@ -73,6 +75,7 @@ export type OfficerDashboardData = {
   trends?: Trends;
   turnaround?: Turnaround;
   categoryCompletion?: CategoryCompletion[];
+  commitment?: CommitmentSummary | null;
   canOpenRequirements?: boolean;
   /** Roles with the Compliance & Inspection menu (the Compliance Officer):
    * compliance roll-up + expiry alarm, shown at the top. */
@@ -221,6 +224,10 @@ export function OfficerDashboard({
         navigate={data?.canOpenRequirements ? navigate : undefined}
       />
     );
+  }
+
+  if (show('dashboard:commitment')) {
+    insightCards.push(<PerformanceCommitmentCard key="commitment" commitment={data?.commitment ?? null} navigate={navigate} />);
   }
 
   if (!tasksInWorkRow && show('dashboard:quick-tasks')) insightCards.push(<QuickTasksCard key="tasks" preview={preview} />);
