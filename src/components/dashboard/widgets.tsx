@@ -514,6 +514,9 @@ export function PerformanceCommitmentCard({
       detail: c ? `${c.compliance.compliant} of ${c.compliance.total} locators fully complied` : '—',
     },
   ];
+  // Middle of the rings: the average of the three.
+  const known = rows.filter((r) => r.pct !== null).map((r) => r.pct as number);
+  const overall = known.length ? Math.round(known.reduce((a, b) => a + b, 0) / known.length) : 0;
   const byViewport = sizing === 'viewport';
   const open = navigate ? () => navigate('/applications/proponents') : undefined;
 
@@ -542,6 +545,17 @@ export function PerformanceCommitmentCard({
                 <RadialProgress key={r.key} value={r.pct ?? 0} radius={90 - i * 20} strokeWidth={12} color={RING_COLORS[i]} delay={i * 0.2} />
               ))}
             </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <motion.span
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, delay: 0.8 }}
+                className="text-lg md:text-xl font-extrabold tracking-tight"
+                style={{ color: 'var(--text)' }}
+              >
+                {overall}%
+              </motion.span>
+            </div>
           </div>
 
           <div className={cn('w-full min-w-0 space-y-4', byViewport ? 'md:flex-1 md:space-y-5' : '@sm:flex-1')}>
