@@ -46,8 +46,10 @@ async function normalizeType(v) {
 function effectiveStatus(row) {
   if (String(row.status || "").toUpperCase() === "REVOKED") return "REVOKED";
   if (String(row.status || "").toUpperCase() === "RENEWED") return "RENEWED";
-  if (!row.expiry_date) return "VALID";
-  const expiry = new Date(row.expiry_date);
+  // An extended lease (CONTRACT permit) runs to its Extension Date.
+  const end = row.extended_to || row.expiry_date;
+  if (!end) return "VALID";
+  const expiry = new Date(end);
   if (Number.isNaN(expiry.getTime())) return "VALID";
   const now = new Date();
   const days = (expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
@@ -118,6 +120,12 @@ const SELECT_COLS = `
   p.issuing_authority, p.issue_date, p.expiry_date, p.status, p.document_id,
   p.remarks, p.is_active, p.created_by, p.updated_by, p.created_at, p.updated_at,
   p.certificate_path,
+  -- A CONTRACT permit's lease extended past its expiry (Registered Locator →
+  -- Extension Date, mirrored on dbo.proponents): it runs to that date.
+  (
+    SELECT CASE WHEN p.permit_type = 'CONTRACT' AND xp.extension_date > p.expiry_date THEN xp.extension_date END
+    FROM dbo.proponents xp WHERE xp.id = p.proponent_id
+  ) AS extended_to,
   -- Renewal Tracking: the locator's renewal still being decided, if any. A
   -- renewal belongs to the locator (one open at a time), whichever permit it
   -- was filed from; decided ones (approved/rejected/disapproved) don't count.
@@ -150,6 +158,10 @@ function mapRow(r, extra = {}) {
     issuing_authority: r.issuing_authority ?? null,
     issue_date: r.issue_date ?? null,
     expiry_date: r.expiry_date ?? null,
+    // The Extension Date when the lease was extended past expiry_date, else null;
+    // effective_expiry = the date the lease actually ends.
+    extended_to: r.extended_to ?? null,
+    effective_expiry: r.extended_to ?? r.expiry_date ?? null,
     status: r.status,
     effective_status: effectiveStatus(r),
     document_id: r.document_id ?? null,

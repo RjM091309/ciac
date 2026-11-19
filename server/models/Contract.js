@@ -338,7 +338,8 @@ async function listAll() {
       c.updated_at,
       a.application_no,
       a.is_renewal,
-      p.business_name AS proponent_name
+      p.business_name AS proponent_name,
+      p.extension_date
     FROM dbo.contracts c
     INNER JOIN dbo.applications a ON a.id = c.application_id
     LEFT JOIN dbo.proponents p ON p.id = a.proponent_id

@@ -141,8 +141,11 @@ function summarizeAdmin(applications, proponents) {
 
   return {
     totals: {
-      // Same as Registered Locator: active locators with an Account Officer.
-      registeredBusinesses: proponents.filter((p) => Number(p.is_active) && p.account_officer_id).length,
+      // Same as Registered Locator: active locators with an Account Officer,
+      // or encoded by hand (an existing locator registered without one).
+      registeredBusinesses: proponents.filter(
+        (p) => Number(p.is_active) && (p.account_officer_id || Number(p.is_manual_registration))
+      ).length,
       totalBusinesses: proponents.length,
       totalApplications,
       newApplications,
@@ -223,7 +226,7 @@ async function buildExpiryAttentionItems(limit, { includePermits = true, applica
     // A permit whose renewal is already filed is in the Renewal Queue instead.
     .filter((p) => (p.effective_status === "EXPIRING" || p.effective_status === "EXPIRED") && !p.active_renewal_application_id)
     .map((p) => {
-      const days = daysUntil(p.expiry_date);
+      const days = daysUntil(p.effective_expiry);
       return {
         kind: "permit",
         // The permit's own id — used to deep-link/highlight it on the
@@ -249,7 +252,13 @@ async function buildExpiryAttentionItems(limit, { includePermits = true, applica
   const contractItems = contracts
     .filter((c) => !applicationIds || applicationIds.has(Number(c.application_id)))
     .filter((c) => !renewedAppIds.has(Number(c.application_id)) && !renewingAppIds.has(Number(c.application_id)))
-    .map((c) => ({ ...c, _days: daysUntil(c.effective_end) }))
+    // An extended lease ends on its Extension Date (when later than the contract's end).
+    .map((c) => ({
+      ...c,
+      _days: daysUntil(
+        c.extension_date && c.effective_end && new Date(c.extension_date) > new Date(c.effective_end) ? c.extension_date : c.effective_end
+      ),
+    }))
     .filter((c) => c._days !== null && c._days <= expiryAttentionWindowDays())
     .map((c) => ({
       kind: "contract",
@@ -286,7 +295,7 @@ async function buildLeaseExpiry({ proponentIds = null, menus }) {
   const permits = (await Permit.listAll()).filter(
     (p) =>
       upper(p.permit_type) === "CONTRACT" &&
-      p.expiry_date &&
+      p.effective_expiry &&
       p.effective_status !== "RENEWED" &&
       p.effective_status !== "REVOKED" &&
       (!proponentIds || proponentIds.has(Number(p.proponent_id)))
@@ -295,7 +304,7 @@ async function buildLeaseExpiry({ proponentIds = null, menus }) {
   const latest = new Map();
   for (const p of permits) {
     const prev = latest.get(Number(p.proponent_id));
-    if (!prev || new Date(p.expiry_date) > new Date(prev.expiry_date)) latest.set(Number(p.proponent_id), p);
+    if (!prev || new Date(p.effective_expiry) > new Date(prev.effective_expiry)) latest.set(Number(p.proponent_id), p);
   }
 
   const officers = new Map(
@@ -307,7 +316,8 @@ async function buildLeaseExpiry({ proponentIds = null, menus }) {
 
   const items = [];
   for (const p of latest.values()) {
-    const expiry = new Date(p.expiry_date);
+    // An extended lease ends on its Extension Date.
+    const expiry = new Date(p.effective_expiry);
     if (Number.isNaN(expiry.getTime()) || expiry > in6) continue;
     const days = Math.round((expiry.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
     const bucket = days < 0 ? "expired" : expiry <= in3 ? "within3" : "within6";
@@ -317,7 +327,8 @@ async function buildLeaseExpiry({ proponentIds = null, menus }) {
       proponent_id: p.proponent_id,
       proponent_name: p.proponent_name,
       permit_no: p.permit_no,
-      expiry_date: p.expiry_date,
+      expiry_date: p.effective_expiry,
+      extended: Boolean(p.extended_to),
       days_left: days,
       bucket,
       account_officer_name: officers.get(Number(p.proponent_id)) ?? null,

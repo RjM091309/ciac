@@ -731,6 +731,7 @@ async function listProponents({ approvedOnly = false } = {}) {
       p.updated_at,
       p.is_active,
       p.account_officer_id,
+      p.is_manual_registration,
       p.sublessor_id,
       u.email AS email,
       u.full_name AS contact_name,
@@ -777,6 +778,8 @@ async function listProponents({ approvedOnly = false } = {}) {
     is_active: p.is_active,
     // Set once an Account Officer is assigned = a Registered Locator.
     account_officer_id: p.account_officer_id ?? null,
+    // An existing locator encoded by hand — registered even without an Account Officer.
+    is_manual_registration: Boolean(p.is_manual_registration),
     // Set when this locator is a sub-lessee of another (A-07).
     sublessor_id: p.sublessor_id ?? null,
     // Locator's own login email/name (not the business itself) — used by

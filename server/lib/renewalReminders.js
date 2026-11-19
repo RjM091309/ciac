@@ -54,8 +54,9 @@ async function listDue() {
   return selectData(
     `
     SELECT
-      pm.id, pm.permit_no, pm.expiry_date, pm.application_id,
-      CASE WHEN pm.expiry_notice_for = pm.expiry_date THEN ISNULL(pm.renewal_reminder_count, 0) ELSE 0 END AS reminders_sent,
+      -- An extended lease (Registered Locator → Extension Date) ends on that date.
+      pm.id, pm.permit_no, (CASE WHEN p.extension_date > pm.expiry_date THEN p.extension_date ELSE pm.expiry_date END) AS expiry_date, pm.application_id,
+      CASE WHEN pm.expiry_notice_for = (CASE WHEN p.extension_date > pm.expiry_date THEN p.extension_date ELSE pm.expiry_date END) THEN ISNULL(pm.renewal_reminder_count, 0) ELSE 0 END AS reminders_sent,
       p.id AS proponent_id, p.business_name, p.ref_no,
       lu.id AS locator_user_id, NULLIF(lu.email, '') AS locator_email, lu.full_name AS locator_name,
       ao.id AS ao_id, ao.full_name AS ao_name, NULLIF(ao.email, '') AS ao_email
@@ -67,12 +68,12 @@ async function listDue() {
       AND pm.is_active = 1
       AND pm.status NOT IN ('RENEWED', 'REVOKED')
       AND pm.expiry_date IS NOT NULL
-      AND pm.expiry_date <= DATEADD(day, @param0, CAST(SYSUTCDATETIME() AS DATE))
+      AND (CASE WHEN p.extension_date > pm.expiry_date THEN p.extension_date ELSE pm.expiry_date END) <= DATEADD(day, @param0, CAST(SYSUTCDATETIME() AS DATE))
       -- Stop N months after expiry (Portal Settings): long-expired contracts get no reminders.
-      AND pm.expiry_date >= DATEADD(month, -@param1, CAST(SYSUTCDATETIME() AS DATE))
+      AND (CASE WHEN p.extension_date > pm.expiry_date THEN p.extension_date ELSE pm.expiry_date END) >= DATEADD(month, -@param1, CAST(SYSUTCDATETIME() AS DATE))
       AND (
         pm.expiry_notice_for IS NULL
-        OR pm.expiry_notice_for <> pm.expiry_date
+        OR pm.expiry_notice_for <> (CASE WHEN p.extension_date > pm.expiry_date THEN p.extension_date ELSE pm.expiry_date END)
         OR pm.last_renewal_reminder_at IS NULL
         OR pm.last_renewal_reminder_at <= DATEADD(month, -@param2, SYSUTCDATETIME())
       )
@@ -107,9 +108,9 @@ async function remind(row) {
   //    run (the next one is due a month from now either way).
   await updateData(
     `UPDATE dbo.permits
-     SET expiry_notice_for = expiry_date, last_renewal_reminder_at = SYSUTCDATETIME(), renewal_reminder_count = @param1
+     SET expiry_notice_for = @param2, last_renewal_reminder_at = SYSUTCDATETIME(), renewal_reminder_count = @param1
      WHERE id = @param0`,
-    [row.id, nth]
+    [row.id, nth, row.expiry_date]
   );
 
   // 2. The locator's email.
