@@ -92,6 +92,12 @@ DB_USER=ciac_app
 DB_PASSWORD=...
 # ...or Windows authentication (see the note in §5):
 # DB_TRUSTED_CONNECTION=true
+# Optional (defaults shown). Set DB_ENCRYPT=true if SQL Server is on another
+# machine than the backend; with a real certificate also DB_TRUST_SERVER_CERT=false.
+# DB_ENCRYPT=false
+# DB_TRUST_SERVER_CERT=true
+# DB_POOL_MAX=10
+# DB_REQUEST_TIMEOUT_MS=15000
 
 STORAGE_DIR=D:\ciac-data\uploads
 ```

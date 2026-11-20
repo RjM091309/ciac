@@ -15,6 +15,29 @@ const cors = require("cors");
 const helmet = require("helmet");
 require("dotenv").config({ path: path.join(__dirname, ".env"), override: true });
 
+// Last-resort error logging. A promise nobody awaited (a background email,
+// notification or reminder) that rejects would otherwise end the whole
+// process (Node's default since v15) — and every open session's live stream
+// with it — with nothing in the log saying which one. Log it, tell the
+// admins (throttled per message), keep serving.
+process.on("unhandledRejection", (reason) => {
+  const message = String(reason?.message || reason || "unknown").slice(0, 300);
+  console.error(`[${new Date().toISOString()}] Unhandled promise rejection:`, reason);
+  require("./lib/systemAlerts")
+    .alertAdmins({
+      key: `unhandled-rejection:${message}`,
+      subject: "Server error in a background task",
+      body: `A background task failed and was skipped: ${message}. Details are in the server log.`,
+    })
+    .catch(() => {});
+});
+// A synchronous throw nothing caught leaves the process in an unknown state:
+// log it with a timestamp and exit, so pm2 / NSSM starts a clean one.
+process.on("uncaughtException", (error) => {
+  console.error(`[${new Date().toISOString()}] Uncaught exception — restarting:`, error);
+  process.exit(1);
+});
+
 const { attachUserFromJwt } = require("./middleware/m_auth");
 const { csrfGuard } = require("./middleware/m_csrf");
 const { publicErrorMessage } = require("./lib/httpError");

@@ -12,12 +12,43 @@ function getOdbcDriver() {
 
 const sql = isTrustedConnection() ? require("mssql/msnodesqlv8") : require("mssql");
 
+function envFlag(name, fallback) {
+  const raw = String(process.env[name] ?? "").trim().toLowerCase();
+  if (!raw) return fallback;
+  return raw === "true" || raw === "1" || raw === "yes";
+}
+
+function envInt(name, fallback, min, max) {
+  const n = Number.parseInt(String(process.env[name] ?? ""), 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+}
+
+// Optional tuning, all defaulting to how the app always ran:
+//   DB_ENCRYPT=true            encrypt the SQL connection (do this when SQL
+//                              Server is on another machine than the backend)
+//   DB_TRUST_SERVER_CERT=false then require a certificate the server trusts
+//   DB_POOL_MAX=10             max open connections (mssql default)
+//   DB_REQUEST_TIMEOUT_MS=15000  per-query timeout (mssql default)
+function pooling() {
+  return {
+    pool: { max: envInt("DB_POOL_MAX", 10, 2, 100), min: 0, idleTimeoutMillis: 30000 },
+    requestTimeout: envInt("DB_REQUEST_TIMEOUT_MS", 15000, 5000, 600000),
+  };
+}
+
 function getDbConfig() {
+  const encrypt = envFlag("DB_ENCRYPT", false);
+  const trustCert = envFlag("DB_TRUST_SERVER_CERT", true);
   if (isTrustedConnection()) {
     // Windows Authentication (Trusted Connection)
     // Requires msnodesqlv8 driver.
     return {
-      connectionString: `Driver={${getOdbcDriver()}};Server=${process.env.DB_SERVER};Database=${process.env.DB_NAME};Trusted_Connection=Yes;TrustServerCertificate=Yes;`,
+      // Encrypt= only when DB_ENCRYPT is set: left out, ODBC Driver 18 keeps
+      // its own default (Encrypt=Yes), which is how production always ran.
+      connectionString: `Driver={${getOdbcDriver()}};Server=${process.env.DB_SERVER};Database=${process.env.DB_NAME};Trusted_Connection=Yes;${
+        String(process.env.DB_ENCRYPT ?? "").trim() ? `Encrypt=${encrypt ? "Yes" : "No"};` : ""
+      }TrustServerCertificate=${trustCert ? "Yes" : "No"};`,
+      ...pooling(),
     };
   }
 
@@ -28,9 +59,10 @@ function getDbConfig() {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     options: {
-      encrypt: false,
-      trustServerCertificate: true,
+      encrypt,
+      trustServerCertificate: trustCert,
     },
+    ...pooling(),
   };
 }
 

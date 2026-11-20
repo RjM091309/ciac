@@ -107,7 +107,7 @@ npm run dev:all    # frontend + backend concurrently
 npm run build      # vite build → dist/
 npm run start      # vite preview --port 2500 --host 127.0.0.1 (not used on the dev box any more)
 npm run deploy:web # dev box: zero-downtime rebuild of dist/ (nginx serves it)
-npm run lint       # tsc --noEmit (passes clean as of 2026-09-25)
+npm run lint       # tsc --noEmit over src/ only (tsconfig include; passes clean as of 2026-11-20, ~30 s)
 ```
 
 Backend only: `npm --prefix server run dev` (`node app.js`) or `npm --prefix server run start` (`NODE_ENV=production`).
@@ -118,7 +118,7 @@ There are no automated tests in the repo.
 
 Frontend (`.env`): `VITE_BACKEND_URL`, `VITE_GOOGLE_MAPS_API_KEY` (address autocomplete).
 
-Backend (`server/.env`): `PORT`, `NODE_ENV`, `JWT_SECRET`, `FRONTEND_URL` (/`FRONTEND_ORIGIN(S)`), `TRUST_PROXY`, `DB_SERVER`, `DB_NAME`, `DB_TRUSTED_CONNECTION`, `DB_USER`, `DB_PASSWORD`, `TOTP_ENC_KEY` (optional, falls back to `JWT_SECRET`), `APP_ENC_KEY`. **Not** `.env` any more: `SMTP_*`, `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCKOUT_MINUTES`, `TOTP_ISSUER` — they live only in Portal Settings; an existing server's values are imported once on first start (see below) and a startup warning lists any still left in `.env`.
+Backend (`server/.env`): `PORT`, `NODE_ENV`, `JWT_SECRET`, `FRONTEND_URL` (/`FRONTEND_ORIGIN(S)`), `TRUST_PROXY`, `DB_SERVER`, `DB_NAME`, `DB_TRUSTED_CONNECTION`, `DB_USER`, `DB_PASSWORD`, optional `DB_ENCRYPT` / `DB_TRUST_SERVER_CERT` / `DB_POOL_MAX` / `DB_REQUEST_TIMEOUT_MS` (defaults = mssql's: no encrypt, trust cert, 10 connections, 15 s; with Windows auth `Encrypt=` is only added when `DB_ENCRYPT` is set), `TOTP_ENC_KEY` (optional, falls back to `JWT_SECRET`), `APP_ENC_KEY`. **Not** `.env` any more: `SMTP_*`, `LOGIN_MAX_ATTEMPTS`, `LOGIN_LOCKOUT_MINUTES`, `TOTP_ISSUER` — they live only in Portal Settings; an existing server's values are imported once on first start (see below) and a startup warning lists any still left in `.env`.
 
 ## Environments & deploy
 
