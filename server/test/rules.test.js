@@ -191,3 +191,26 @@ test("diffChanges: secrets are masked, bookkeeping fields ignored", () => {
   assert.ok(!JSON.stringify(changes).includes("new"), "no secret value in the diff");
   assert.ok(!JSON.stringify(changes).includes("222"));
 });
+
+// ---- email: no address on file is not an SMTP failure --------------------------------------
+test("sendMail: no recipient → NO_RECIPIENT, no send attempt and no admin alert", async () => {
+  const { sendMail } = require("../lib/mailer");
+  const systemAlerts = require("../lib/systemAlerts");
+  const original = systemAlerts.alertAdmins;
+  const warn = console.warn;
+  let alerted = false;
+  systemAlerts.alertAdmins = async () => {
+    alerted = true;
+  };
+  console.warn = () => {};
+  try {
+    for (const to of ["", "   ", null, undefined, [], [""]]) {
+      const result = await sendMail({ to, subject: "Test", text: "x" });
+      assert.deepEqual(result, { sent: false, reason: "NO_RECIPIENT" }, `to=${JSON.stringify(to)}`);
+    }
+    assert.equal(alerted, false);
+  } finally {
+    systemAlerts.alertAdmins = original;
+    console.warn = warn;
+  }
+});

@@ -70,6 +70,16 @@ async function sendMail({ to, cc, subject, text, html, sender = null, attachment
   const from = officer ? { name: officer.name, address: config.from.address } : config.from;
   const replyTo = officer ? officer.email : config.replyTo;
   const ccList = [cc, officer && siteSettings.getters.mailOfficerCc() ? officer.email : null].filter(Boolean).join(", ") || undefined;
+  // Someone with no email on file (a staff account or locator without one):
+  // nothing to send. Not an SMTP problem, so no "check Portal Settings →
+  // Email" alert to the admins — that alert used to fire for this.
+  const hasRecipient = [to, cc]
+    .flat()
+    .some((r) => String((r && typeof r === "object" ? r.address : r) ?? "").trim());
+  if (!hasRecipient) {
+    console.warn(`[mailer] No recipient address — email not sent. Subject: ${subject}`);
+    return { sent: false, reason: "NO_RECIPIENT" };
+  }
   if (!config.configured) {
     console.warn(
       `[mailer] SMTP not configured — email not sent. To: ${to}, Subject: ${subject}\n${text || html || ""}`
