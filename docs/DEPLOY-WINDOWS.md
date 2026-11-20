@@ -166,6 +166,7 @@ server {
 
     ssl_certificate     C:/nginx/ssl/ciac.crt;
     ssl_certificate_key C:/nginx/ssl/ciac.key;
+    ssl_protocols TLSv1.2 TLSv1.3;          # TLS 1.0/1.1 are obsolete
 
     root C:/nginx/html/ciac;
     client_max_body_size 55m;              # every document upload goes up to 50 MB
@@ -182,6 +183,18 @@ server {
     # The React app does its own routing — unknown paths serve index.html.
     location / {
         try_files $uri $uri/ /index.html;
+
+        # Security headers for the app's pages (/api gets its own from the
+        # backend). Scripts only from this site + Google Maps (address
+        # autocomplete); 'unsafe-inline' styles are needed by MUI. If a
+        # location here ever gets its own add_header, repeat these lines in
+        # it — nginx drops inherited add_header in that case.
+        add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.googleusercontent.com; connect-src 'self' https://*.googleapis.com https://*.google.com https://*.gstatic.com; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=(self), payment=(), usb=()" always;
+        add_header Strict-Transport-Security "max-age=15552000" always;
     }
 
     # Live notifications (Server-Sent Events): must not be buffered.
