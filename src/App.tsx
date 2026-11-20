@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, Suspense, lazy } from 'react';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { AnimatePresence, motion } from 'motion/react';
 import { AppLayout, AppView } from './layout/AppLayout';
 import { SubHeader, type DashboardPreviewRole } from './components/SubHeader';
@@ -649,6 +650,7 @@ export default function App() {
               }
               crudPermissions={previewCrudPermissions}
             >
+            <ErrorBoundary resetKey={isProponent ? proponentView : view}>
             <Suspense fallback={<PageSkeleton />}>
               {isProponent ? (
                 proponentView === 'me:profile' ? (
@@ -732,6 +734,7 @@ export default function App() {
                 </MenuGate>
               )}
             </Suspense>
+            </ErrorBoundary>
             </PreviewAccess>
           </motion.div>
         </AnimatePresence>

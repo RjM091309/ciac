@@ -170,6 +170,15 @@ server {
     root C:/nginx/html/ciac;
     client_max_body_size 55m;              # every document upload goes up to 50 MB
 
+    # Compress JS/CSS/JSON (~3x smaller first load). text/event-stream is
+    # left out on purpose so notification events aren't held back.
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 6;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript text/javascript application/xml image/svg+xml application/manifest+json;
+
     # The React app does its own routing — unknown paths serve index.html.
     location / {
         try_files $uri $uri/ /index.html;
