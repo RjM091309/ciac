@@ -5,7 +5,8 @@
   "type": "commonjs",
   "scripts": {
     "dev": "node app.js",
-    "start": "NODE_ENV=production node app.js"
+    "start": "NODE_ENV=production node app.js",
+    "test": "node --test \"test/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

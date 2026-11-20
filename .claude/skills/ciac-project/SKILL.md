@@ -108,11 +108,12 @@ npm run build      # vite build → dist/
 npm run start      # vite preview --port 2500 --host 127.0.0.1 (not used on the dev box any more)
 npm run deploy:web # dev box: zero-downtime rebuild of dist/ (nginx serves it)
 npm run lint       # tsc --noEmit over src/ only (tsconfig include; passes clean as of 2026-11-20, ~30 s)
+npm test           # server unit tests (server/test/, no database)
 ```
 
 Backend only: `npm --prefix server run dev` (`node app.js`) or `npm --prefix server run start` (`NODE_ENV=production`).
 
-There are no automated tests in the repo.
+`npm test` (= `npm --prefix server test`, Node's built-in `node --test`, no extra dependencies) runs `server/test/*.test.js` in under a second: access-control guards run end to end (`m_auth.js` → `Role` → `ControlPanelPermission` → `isManager`) against an in-memory permission table, plus business rules and security helpers (staff labels, lease term, error masking, upload signatures, stored-path escape, CSRF, encryption, audit masking). **Every test file requires `./helpers/fakeDb` first**: it replaces `config/database.js` (which loads `server/.env` = the shared dev DB) with a fake that answers only the queries a test sets up and throws on any other, so tests never touch a real database. No frontend tests yet.
 
 ## Environment variables
 

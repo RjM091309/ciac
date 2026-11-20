@@ -1672,6 +1672,7 @@ async function listProponentIdsForAccountOfficer(userId) {
 }
 
 module.exports = {
+  formatLeaseTerm,
   listSublessorOptions,
   getSubleaseLinks,
   listProponentIdsForAccountOfficer,
