@@ -2,264 +2,179 @@
 
 **Owner:** RAYNAN (DEV 3 — "Process")
 **BRIDGE TOR modules:** 4 (Assessment and Evaluation) · 10 (Compliance)
-**Org-chart items covered:** Assessment · Evaluation · Assignment · Compliance · Inspection
 
-This track handles everything that happens to an application **after it is submitted and
-before it is approved**, plus the **post-locator compliance monitoring** that continues for
-the life of the lease.
+_Last updated 2026-11-20. Overview of the whole system: [SYSTEM-GUIDE.md](SYSTEM-GUIDE.md).
+Every rule in full: [`.claude/skills/ciac-project/SKILL.md`](../.claude/skills/ciac-project/SKILL.md)._
 
-```
-Module 3 (Registration)          Module 4 (Assessment & Evaluation)          Module 5 (Approval & Issuance)
-proponent submits application  →  AO reviews, evaluates compliance,       →   approver decides,
-                                  assesses charges, records findings,          issues contract + permits
-                                  RETURNS or ENDORSES                                │
-                                        │                                           ▼
-                                        └── RETURN → proponent resubmits     Module 10 (Compliance & Inspection)
-                                                                             inspections + findings + corrective
-                                                                             actions + compliance monitoring
-```
+This track covers what happens to an application **between filing and approval** (new
+applications on the BDO side, renewals on the Account Officer side), and the **compliance
+monitoring** that continues for the life of the lease.
 
 ---
 
-## 1. Assessment & Evaluation Module (BRIDGE Module 4)
+## 1. Assessment & Evaluation (TOR Module 4)
 
-### Purpose
+### Who does what
 
-An **Account Officer / evaluator** takes a submitted application and decides whether it is
-ready for approval. They do **not** approve — they produce the *basis* for approval: a
-verified compliance check, a computed bill of charges, and a written recommendation.
+Each department has a **Manager** (Level 1) and **officers** (Level 2), set per user in
+User Management → Position. Users never see "Level 1/2": the Manager shows as
+`BDO - MANAGER` / `ACCOUNT OFFICER - MANAGER`.
 
-### Roles
+| | New application (`NEW-…`) | Renewal (`REN-…`) |
+|---|---|---|
+| Screen | Evaluation Queue `/assessment` (`assessment:queue`) | Renewal Queue `/applications/renewals` (`applications:renewals`) |
+| Manager | BDO Manager: New Proponent intake, assigns, For Approval, approves | AO Manager: For Approval, approves |
+| Officer | BDO: files, evaluates **only what's assigned** | the locator's own Account Officer |
+| Other side | the **proponent** | the **locator** |
 
-| Role | Can do |
-|------|--------|
-| Admin | everything, incl. reopen a completed/returned assessment |
-| Account Officer (`officer`) | assign, review, add findings/charges, recommend — **only if** `assessment:queue` is enabled for the role in **Settings → Control Panel** |
-| Proponent | receives a notification when their application is RETURNED |
+A BDO gets 403 on a renewal and an Account Officer on a new application. Admin can do both.
 
-### Assessment stages
+### Stages
 
 ```
-UNASSIGNED ──assign──► ASSIGNED ──start review──► IN_REVIEW ──► FOR_RECOMMENDATION
-                                                       │
-                                    submit recommendation
-                                                       │
-                          ┌────────────────────────────┼────────────────────────────┐
-                     RETURN                        ENDORSE                       DISAPPROVE
-                          │                            │                            │
-                    stage RETURNED               stage COMPLETED              stage COMPLETED
-              application → RETURNED         application → FOR_APPROVAL   application → DISAPPROVED
-              (proponent notified)
+UNASSIGNED ─assign─► ASSIGNED ─officer opens it─► IN_REVIEW ─officer submits review─► FOR_RECOMMENDATION
+                                                     ▲                                       │
+                                                     └──────── Manager: Return to Evaluator ─┤
+                                                                                             │ Manager: For Approval
+                                                                                             ▼
+                                                                              Approval panel (application FOR_APPROVAL)
+                                                                              Approve ─► APPROVED ─► COMPLETED
+                                                                              Disapprove ─► DISAPPROVED
 ```
 
-Admin can **Reopen** a COMPLETED / RETURNED assessment → back to `IN_REVIEW`.
+- An application filed from New Proponent arrives already assigned to its BDO.
+- The stage follows the work: opening an assigned application moves it to IN_REVIEW; there
+  is no manual "move stage" in the UI.
+- A decided evaluation is locked; only an admin can **Reopen** it, and not once it's
+  APPROVED / DISAPPROVED.
 
-### The workflow, step by step
+### The evaluation drawer
 
-1. **Assignment** — Admin (or officer) opens an application from the Assessment queue and
-   assigns a designated evaluator. The evaluator is notified; an `ASSIGNED` entry is written
-   to the activity log.
-2. **Review & verification** *(Compliance tab)* — the evaluator opens each requirement and
-   marks it `VERIFIED` or `REJECTED`. This reuses the application's own requirement checklist
-   (documentary compliance).
-3. **Regulatory compliance** *(Findings tab)* — anything that is not a document check
-   (zoning, environmental clearance, policy) is captured as a finding with
-   `category = REGULATORY`.
-4. **Charge assessment** *(Charges tab)* — the evaluator builds the bill of what the
-   proponent must pay: rental, processing fee, tax, penalty, other. Each line is
-   `type + description + basis note + quantity + unit rate → amount` (or a manual amount
-   override). The header **total is recomputed automatically** on every add/edit/delete.
-5. **Findings & recommendations** *(Findings tab)* — findings, comments, remarks,
-   deficiencies and recommendations are recorded, each with a category, optional severity,
-   and a status (`OPEN` / `RESOLVED` / `WAIVED`). Adding a **DEFICIENCY** notifies the
-   proponent.
-6. **Recommendation** *(Recommendation tab)* — the evaluator picks **Endorse**, **Return**,
-   or **Recommend Disapproval**, writes the basis, and submits. The application status and
-   the assessment stage move together (see stage diagram).
-7. **Monitoring** — the queue's top stat bar shows counts per stage, the overdue count
-   (assigned more than 5 days and still open), and completed/returned totals. Every row shows
-   verified-requirements progress, open findings, charges total, and days-in-assessment.
+Tabs: **Overview · Proponent Information · Performance Commitment · Stockholders / GIS ·
+Compliance · Terms · Contract · Recommendation · Activity Log**.
 
-### Screen
+1. **Compliance** — verify or reject each uploaded requirement (needs a file; a rejected one
+   waits for a re-upload). Each document has evaluator **Remarks** and a **comment thread**
+   shared with the proponent. Charges can be added.
+2. **Proponent Information / Performance Commitment / Stockholders / GIS** — the officer
+   encodes the proponent's profile **into the proponent's own records** (the same data
+   Registered Locator shows later; nothing is copied).
+3. **Terms** — the officer writes the terms (optionally one PDF attachment) and sends them;
+   the proponent agrees or asks for changes on the portal. Only AGREED terms unlock the contract.
+4. **Contract** — record the contract (number, dates), open the **contract package** (one
+   PDF: certificate + agreed terms + attachments list + every uploaded requirement), print,
+   sign, scan and upload the signed copy.
+5. **Recommendation** — the officer submits a review summary. Refused while an uploaded
+   requirement is still unchecked, or without the signed contract. Requirements not uploaded
+   yet ("to follow") don't block it.
+6. **For Approval** (Manager) — opens the approval panel: Approve (needs the contract;
+   unverified mandatory requirements need an explicit "approve anyway"), Disapprove, or
+   Return to Evaluator.
 
-**Sidebar → Assessment & Evaluation → Evaluation Queue** (`/assessment`)
+The old Findings tab and "Return to Locator" were removed — per-document remarks replace them.
 
-- Monitoring stat bar + filters (stage, evaluator, search)
-- Queue table of every application with its assessment state
-- Row click → right drawer with tabs: **Overview · Compliance · Charges · Findings ·
-  Recommendation · Activity**
+After APPROVED: a new application goes to the **Approved Queue** for the AO Manager to assign
+an Account Officer, then to **Registered Locator**. A renewal starts a new current lease on
+the locator's existing row and marks the old contract permit RENEWED.
 
-### API (`/api/assessments`, guard: `requireMenuAccess("assessment:queue", …)`)
+### API (`/api/assessments`)
 
 | Method & path | Purpose |
 |---|---|
-| `GET /` `?stage&evaluatorId&search` | queue list |
-| `GET /summary` | monitoring stat tiles |
-| `GET /evaluators` | assignable evaluators (officer/admin users) |
-| `GET /:applicationId` | full detail (header + findings + charges + activity + requirements + documents) |
-| `PATCH /:applicationId/assign` `{evaluator_id}` | assign / reassign |
-| `PATCH /:applicationId/stage` `{stage}` | move stage |
-| `PATCH /:applicationId/reopen` | admin only |
-| `POST /:applicationId/recommendation` `{recommendation, summary}` | endorse / return / disapprove |
-| `POST /:applicationId/findings` · `PATCH /findings/:id` · `DELETE /findings/:id` | findings CRUD |
-| `POST /:applicationId/charges` · `PATCH /charges/:id` · `DELETE /charges/:id` | charges CRUD |
-| `PATCH /requirements/:id/status` `{status, remarks}` | verify/reject a requirement (proxy) |
+| `GET /` · `GET /summary` · `GET /me` · `GET /evaluators` | queue, stat tiles, own counts, assignable officers |
+| `GET /:applicationId` | full detail |
+| `PATCH /:applicationId/assign` · `/reopen` (· `/stage`, API only) | assign / admin reopen |
+| `POST /:applicationId/officer-review` · `/return-to-officer` · `/for-approval` | review → Manager |
+| `GET`/`PUT /:applicationId/profile` · `/commitment` · `/stockholders` | profile encoding |
+| `GET`/`PUT /:applicationId/terms`, `POST …/terms/send` · `…/terms/reopen`, `…/terms/attachment` | terms |
+| `GET`/`PUT /:applicationId/contract`, `…/contract/print`, `…/contract/agreement` | contract + signed copy |
+| `PATCH /requirements/:id/status` · `/remarks`, `GET`/`POST /requirements/:id/comments` | document review |
+| `POST /:applicationId/charges`, `PATCH`/`DELETE /charges/:id` | charges |
 
-### Database tables (auto-created by `ensureSchema()` on first API call)
-
-| Table | Holds |
-|---|---|
-| `application_assessments` | one row per application — evaluator, stage, recommendation, `charges_total` |
-| `assessment_findings` | findings/comments/remarks/deficiencies/recommendations |
-| `assessment_charges` | fee / rental / tax / penalty line items |
-| `assessment_activity` | append-only action log |
+Approval panel: `/api/approvals` (`GET /:applicationId`, `PATCH /steps/:id/act`,
+`POST /:applicationId/return-to-level2`, contract and charges). Approved Queue:
+`GET /api/approvals/assignment-queue`, `POST /api/approvals/assignment-queue/:applicationId/assign`.
 
 ### Code
 
 | Layer | File |
 |---|---|
-| Model | `server/models/AssessmentEvaluation.js` |
-| Controller | `server/controller/c_assessments.js` |
-| Routes | `server/routes/r_assessments.js` (mounted in `server/routes/routes.js`) |
-| Frontend | `src/components/assessment/AssessmentEvaluation.tsx` |
+| Models | `server/models/AssessmentEvaluation.js`, `ApplicationTerms.js`, `ApprovalIssuance.js`, `Contract.js` |
+| Controllers | `server/controller/c_assessments.js`, `c_approvals.js` |
+| Frontend | `src/components/assessment/AssessmentEvaluation.tsx` (+ `ProponentInfoTab`, `PerformanceCommitmentTab`, `StockholdersGisTab`), `src/components/approval/ApprovalIssuance.tsx` |
+| Contract package | `server/lib/contractBundle.js` |
 
 ---
 
-## 2. Compliance & Inspection Module (BRIDGE Module 10)
+## 2. Compliance & Inspection (TOR Module 10)
 
-### Purpose
+**Screen:** Compliance & Inspection (`/compliance/inspections`, `compliance:inspections`).
+Three tabs: **Locators** (checklists), **Inspections**, **Compliance Requirements**.
 
-After a locator is approved, CIAC keeps inspecting them — safety, engineering, property,
-performance commitment, etc. This module **schedules inspections, records what was found,
-tracks the fixes, and shows each locator's overall compliance standing**.
+### Compliance Requirements and the checklist
 
-### Inspection types (seeded automatically into `inspection_types`)
+- One list of requirements in three categories: `COMPLIANCE`, `PERMITS`, `PERFORMANCE`
+  (`dbo.compliance_requirements`, managed on the Compliance Requirements tab; a code is fixed once
+  created). Active `PERMITS` items are also the permit types on Renewal Tracking.
+- Each locator has a checklist (`dbo.locator_compliance_items`), one row per requirement;
+  unsaved items count as Pending. A locator is **Completed** only when every active
+  requirement is Complied.
+- Locators upload documents from the portal (`/me/compliance`); staff review them or upload
+  for a walk-in. Documents carry a **valid until** date: the locator is emailed 6, 3 and 1
+  months before it lapses and once when it does, and compliance staff get an in-app alert
+  (`server/lib/complianceReminders.js`).
+- Checklist edits are audit-logged; the drawer's Activity tab reads them back.
 
-Performance Commitment · Compliance · Audit · Engineering · Property · Marketing · Safety ·
-Security · Legal Inspection. (Editable at **Settings → File Maintenance → Inspection Types**.)
+### Inspections
 
-### Inspection lifecycle
+Lifecycle `SCHEDULED → IN_PROGRESS → COMPLETED` (result `PASSED` / `PASSED_WITH_FINDINGS` /
+`FAILED`) or `CANCELLED`. An inspection covers one compliance requirement. Drawer tabs:
+**Overview · Findings · Corrective Actions · Reports · Activity**. Corrective actions past
+their due date and not done show as **OVERDUE**. Inspection "documents" are text
+references, not file uploads.
 
-```
-SCHEDULED ──assign inspector──► (still SCHEDULED)
-     │
-  set status IN_PROGRESS  ──►  conducted_date auto-set
-     │
-  record findings ──► link corrective actions ──► attach report/docs
-     │
-  complete with a result
-     │
-     ▼
-  COMPLETED  +  result = PASSED | PASSED_WITH_FINDINGS | FAILED
-```
-
-(A scheduled inspection can also be set to `CANCELLED`.)
-
-### The workflow, step by step
-
-1. **Schedule** — *New Inspection*: pick proponent, inspection type, title, scheduled date,
-   optionally the inspector.
-2. **Assign inspector** *(Overview tab)* — assign / reassign the designated inspector.
-   Notified if the inspection is tied to an application.
-3. **Conduct** — set status to **In Progress**; the conducted date is stamped automatically.
-4. **Record findings** *(Findings tab)* — each finding has a category, optional severity
-   (`LOW` / `MEDIUM` / `HIGH`), a description, and a recommendation. Findings are
-   `OPEN` → `RESOLVED` / `WAIVED`.
-5. **Corrective actions** *(Corrective Actions tab)* — for each thing the locator must fix:
-   the action required, responsible party, due date, optional link to a finding. Status is
-   `PENDING` → `IN_PROGRESS` → `DONE`. Anything past its due date and not done shows as
-   **OVERDUE** (in the list, the row, and the summary).
-6. **Reports & documents** *(Reports tab)* — record references to the inspection report and
-   supporting documents. *This system stores file metadata (name + path/URL), not the binary.*
-7. **Complete** *(Overview tab)* — choose the result and write a summary; status becomes
-   `COMPLETED`.
-8. **Compliance monitoring** *(Compliance Monitor tab)* — a per-locator rollup: total /
-   completed / failed inspections, open findings, open & overdue corrective actions, last
-   inspection date, and a standing badge:
-   - **Compliant** — nothing open
-   - **Monitoring** — open findings or actions, none overdue
-   - **At Risk** — an overdue corrective action or a failed inspection
-
-### Screen
-
-**Sidebar → Compliance & Permits → Compliance & Inspection → Inspections & Monitoring**
-(`/compliance/inspections`)
-
-- Stat bar (scheduled / in progress / completed / open findings / overdue actions)
-- Two in-page tabs: **Inspections** (queue, filters, *New Inspection*) and
-  **Compliance Monitor** (per-locator table)
-- Row click → right drawer: **Overview · Findings · Corrective Actions · Reports · Activity**
-
-### API (`/api/inspections`, guard: `requireMenuAccess("compliance:inspections", …)`)
+### API (`/api/inspections`)
 
 | Method & path | Purpose |
 |---|---|
-| `GET /` `?status&result&typeId&inspectorId&proponentId&search` | inspection list |
-| `GET /summary` | stat tiles + `by_proponent` compliance rollup |
-| `GET /meta` | dropdown data (inspectors, proponents, types) |
-| `GET /:id` | full detail |
-| `POST /` | schedule an inspection |
-| `PUT /:id` | edit header |
-| `PATCH /:id/assign` `{inspector_id}` | assign inspector |
-| `PATCH /:id/status` `{status}` | move status |
-| `PATCH /:id/result` `{result, summary}` | complete |
-| `POST /:id/findings` · `PATCH /findings/:id` · `DELETE /findings/:id` | findings CRUD |
-| `POST /:id/actions` · `PATCH /actions/:id` · `DELETE /actions/:id` | corrective actions CRUD |
-| `POST /:id/documents` · `DELETE /documents/:id` | report/supporting doc references |
+| `GET /` · `GET /summary` · `GET /meta` · `GET /:id` | list, stat tiles, dropdowns, detail |
+| `POST /` · `PUT /:id` · `PATCH /:id/assign` · `/status` · `/result` | schedule, edit, assign, progress, complete |
+| `GET /locators/compliance` · `GET /locators/:id/compliance` · `PUT /locators/:id/compliance/:code` | checklists |
+| `GET /locators/:id/compliance-documents`, `POST /locators/:id/compliance/:code/documents`, `GET /compliance-documents/:docId/download` | compliance documents |
+| findings / actions / documents CRUD | `POST /:id/findings`, `PATCH`/`DELETE /findings/:id`, same for `actions` and `documents` |
 
-### Database tables (auto-created by `ensureSchema()` on first API call)
-
-| Table | Holds |
-|---|---|
-| `inspections` | header — proponent, type, inspector, status, result, dates |
-| `inspection_findings` | findings + recommendations |
-| `inspection_corrective_actions` | what must be fixed, by whom, by when |
-| `inspection_documents` | report / supporting document references (metadata only) |
-| `inspection_activity` | append-only action log |
-
-`inspection_types` is also seeded with the TOR list on first run if empty.
+Compliance Requirements: `/api/compliance-requirements`.
 
 ### Code
 
 | Layer | File |
 |---|---|
-| Model | `server/models/ComplianceInspection.js` |
+| Models | `server/models/ComplianceInspection.js`, `ComplianceDocument.js` |
 | Controller | `server/controller/c_inspections.js` |
-| Routes | `server/routes/r_inspections.js` (mounted in `server/routes/routes.js`) |
-| Frontend | `src/components/compliance/ComplianceInspections.tsx` |
+| Frontend | `src/components/compliance/ComplianceInspections.tsx`, `src/components/proponent/ProponentCompliance.tsx` |
 
 ---
 
-## Access control (both modules)
+## Access control
 
-- The `admin` role sees and can do everything (`fullAccess`).
-- Any other role needs the menu key enabled in **Settings → Control Panel**:
-  - Sidebar Menu → toggle `assessment:queue` / `compliance:inspections` to show the screen.
-  - Menu CRUD → toggle **add / edit / delete** to enable the buttons.
-- The backend enforces the same rules per request (`requireMenuAccess`) — the UI gate is not
-  the only check.
-
-## Wiring reference (for future edits)
-
-Adding either screen touched these shared files — follow the same pattern for any new view:
-
-| File | What was added |
-|---|---|
-| `src/layout/AppLayout.tsx` | `AppView` union — `'assessment:queue'`, `'compliance:inspections'` |
-| `src/App.tsx` | `VIEW_TO_PATH`, a `React.lazy` import, a render branch, and a local `LANDING_CONFIG` entry |
-| `src/config/landingConfig.ts` | `LANDING_CONFIG` entry with `isCrud: true` (drives the Control Panel registry) |
-| `src/components/AppSidebar.tsx` | a `SidebarDropdown` + `SidebarSubItem`, gated by `canView(...)` |
-| `server/routes/routes.js` | `app.use("/api/…", require("./r_…"))` |
+- `admin` sees and does everything. Every other role needs the menu enabled in
+  **Control Panel** (sidebar = view; Add / Edit / Delete per menu); no saved row = denied.
+- The server enforces the same rules on every request, plus the per-application rules: a
+  BDO officer only sees what's assigned to them, a Level 2 Account Officer only their own
+  locators, and only the assigned officer may act. Keep `approval:queue` **off** for the BDO
+  role, or BDO officers lose their assignment scoping.
+- These guards are covered by `npm test` (`server/test/permissions.test.js`).
 
 ## Testing quickstart
 
-1. `npm run dev:all` from the repo root (frontend :2500, backend :3100 — backend reads
-   `server/.env`, and the root `.env` must set `VITE_BACKEND_URL=http://localhost:3100`).
-2. Log in as `admin`.
-3. **Assessment:** open an application from the Assessment queue → assign an evaluator →
-   Compliance tab (verify a requirement) → Charges tab (add a rental line, check the total) →
-   Findings tab (add a deficiency) → Recommendation tab (Return or Endorse). Confirm the
-   application status changed and the proponent was notified on Return.
-4. **Compliance:** *New Inspection* → assign inspector → set In Progress → add a finding →
-   add a corrective action with a past due date (shows OVERDUE) → attach a report reference →
-   complete with a result → check the **Compliance Monitor** tab.
+1. `npm run dev:all`, sign in as an admin (create one with `node server/scripts/create-admin.js`).
+2. In User Management, create a BDO Manager and a BDO (Position), and enable
+   `applications:proponent-intake` + `assessment:queue` for the BDO role in Control Panel.
+3. **New locator:** BDO Manager → New Proponent (business name, BDO, letter PDF) → the BDO
+   starts the application → upload requirements as the proponent (portal) → BDO verifies,
+   fills the profile tabs, sends Terms → proponent agrees → BDO records the contract and
+   uploads the signed copy → submits the review → BDO Manager: For Approval → Approve →
+   AO Manager assigns an Account Officer on the Approved Queue.
+4. **Compliance:** Compliance Requirements tab (add a requirement) → Locators tab (update a checklist
+   item, set a valid-until date) → Inspections tab: New Inspection → In Progress → add a
+   finding and a corrective action with a past due date (shows OVERDUE) → complete with a result.
