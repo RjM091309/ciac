@@ -614,7 +614,7 @@ export function UsersManagement({
                 style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
                 onClick={openCreate}
               >
-                + New Record
+                + New User
               </button>
             ) : null}
           </div>
