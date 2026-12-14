@@ -88,16 +88,15 @@ export function CookieConsent({
           <p className="text-[13px] leading-relaxed text-secondary">{notice.message || fallback.message}</p>
         )}
 
-        {privacyUrl ? (
-          <a
-            href={privacyUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 inline-block text-[11px] underline text-secondary hover:opacity-80"
-          >
-            Read the privacy policy
-          </a>
-        ) : null}
+        {/* Portal Settings' https privacy link wins; otherwise the built-in /privacy page. */}
+        <a
+          href={privacyUrl && /^https:\/\//i.test(privacyUrl) ? privacyUrl : '/privacy'}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-block text-[11px] underline text-secondary hover:opacity-80"
+        >
+          Read the Privacy Notice
+        </a>
 
         <div className="mt-5 flex flex-wrap gap-2">
           <button

@@ -151,7 +151,11 @@ exports.login = async (req, res) => {
         action: "COOKIE_CONSENT_ACCEPTED",
         entityType: "user",
         entityId: result.user?.id,
-        details: { version: Number(consent.version) || null, accepted_at: String(consent.accepted_at).slice(0, 40) },
+        details: {
+          version: Number(consent.version) || null,
+          notice_version: Number(consent.notice_version) || null,
+          accepted_at: String(consent.accepted_at).slice(0, 40),
+        },
         sessionId: result.session?.id,
         req,
       });

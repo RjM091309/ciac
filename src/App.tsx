@@ -46,6 +46,7 @@ const PropertyTypeManagement = lazy(() =>
 const AuditLog = lazy(() => import('./components/settings/AuditLog').then((m) => ({ default: m.AuditLog })));
 const PortalSettings = lazy(() => import('./components/settings/PortalSettings').then((m) => ({ default: m.PortalSettings })));
 const WorkflowTopology = lazy(() => import('./components/settings/WorkflowTopology').then((m) => ({ default: m.WorkflowTopology })));
+const PrivacyNoticePage = lazy(() => import('./components/privacy/PrivacyNoticePage').then((m) => ({ default: m.PrivacyNoticePage })));
 const ReportsAnalytics = lazy(() => import('./components/reports/ReportsAnalytics').then((m) => ({ default: m.ReportsAnalytics })));
 
 /** "New Application" no longer has its own page — a locator account and its
@@ -501,6 +502,28 @@ export default function App() {
       }
     };
   }, [navigate, path]);
+
+  // Public Privacy Notice: open with or without a session (the login page's
+  // consent notice and footer link here, usually in a new tab).
+  if (path === '/privacy' && siteSettingsReady) {
+    return (
+      <Suspense
+        fallback={
+          <div className="flex h-screen w-screen items-center justify-center" style={{ backgroundColor: 'var(--background)' }}>
+            <Loader2 className="h-8 w-8 animate-spin text-secondary opacity-50" />
+          </div>
+        }
+      >
+        <PrivacyNoticePage
+          signedIn={authState === 'authed'}
+          onBack={() => {
+            if (window.history.length > 1 && document.referrer.startsWith(window.location.origin)) window.history.back();
+            else navigate(authState === 'authed' ? '/dashboard' : '/', { replace: true });
+          }}
+        />
+      </Suspense>
+    );
+  }
 
   if (authState === 'checking' || !siteSettingsReady) {
     return (

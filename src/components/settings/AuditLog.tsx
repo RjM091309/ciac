@@ -256,6 +256,7 @@ const ACTION_LABELS: Record<string, string> = {
   SITE_ASSET_UPLOADED: 'Portal image uploaded',
   SITE_ASSET_REMOVED: 'Portal image removed',
   SITE_EMAIL_TEST_SENT: 'Test email sent',
+  SITE_PRIVACY_NOTICE_UPDATED: 'Privacy notice changed',
   MAINTENANCE_MODE_ENABLED: 'Maintenance mode turned on',
   MAINTENANCE_MODE_DISABLED: 'Maintenance mode turned off',
 };
@@ -607,7 +608,9 @@ function describeActivity(row: AuditLogRow): string {
     case 'LOGIN_SUCCESS':
       return 'Signed in to the system';
     case 'COOKIE_CONSENT_ACCEPTED':
-      return 'Agreed to cookies and activity/IP logging';
+      return d.notice_version
+        ? `Agreed to cookies, activity/IP logging and the Privacy Notice (version ${String(d.notice_version)})`
+        : 'Agreed to cookies and activity/IP logging';
     case 'LOGIN_FAILED':
       return describeLoginFailure(d);
     case 'LOGOUT': {
@@ -935,6 +938,22 @@ function describeActivity(row: AuditLogRow): string {
       return `Imported ${n} ${n === 1 ? 'setting' : 'settings'} from the server configuration file (.env) into Portal Settings${
         skipped ? ` — ${skipped} not imported (see details)` : ''
       }`;
+    }
+    case 'SITE_PRIVACY_NOTICE_UPDATED': {
+      const parts: string[] = [];
+      const list = (v: unknown) => (Array.isArray(v) ? v.map(String) : []);
+      const added = list(d.sections_added);
+      const removed = list(d.sections_removed);
+      const edited = list(d.sections_edited);
+      if (list(d.header_fields).length) parts.push('page header');
+      if (added.length) parts.push(`added ${added.map((h) => `"${h}"`).join(', ')}`);
+      if (removed.length) parts.push(`removed ${removed.map((h) => `"${h}"`).join(', ')}`);
+      if (edited.length) parts.push(`edited ${edited.map((h) => `"${h}"`).join(', ')}`);
+      if (d.reordered) parts.push('reordered sections');
+      const what = parts.length ? ` — ${parts.join('; ')}` : '';
+      return d.require_reconsent
+        ? `Changed the Privacy Notice (version ${String(d.version ?? '')}, everyone asked to agree again)${what}`
+        : `Changed the Privacy Notice${what}`;
     }
     case 'SITE_ASSET_UPLOADED':
       return `${d.replaced ? 'Replaced' : 'Uploaded'} the ${String(d.asset_label ?? 'portal image').toLowerCase()}`;

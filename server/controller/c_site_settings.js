@@ -1,5 +1,6 @@
 const siteSettings = require("../lib/siteSettings");
 const AuditLog = require("../models/AuditLog");
+const PrivacyNotice = require("../models/PrivacyNotice");
 const User = require("../models/User");
 const UserSession = require("../models/UserSession");
 const { diffChanges } = require("../lib/auditDiff");
@@ -43,8 +44,16 @@ exports.getPublic = async (req, res) => {
     // DB down: the built-in defaults still render a working login page.
     console.error("Portal settings load failed:", error.message);
   }
+  // The Privacy Notice's version: the login page asks for consent again when
+  // the one a browser agreed to is older (src/lib/cookieConsent.ts).
+  let privacyNotice = { version: 1, updated_at: null };
+  try {
+    privacyNotice = await PrivacyNotice.publicInfo();
+  } catch (error) {
+    console.error("Privacy notice version load failed:", error.message);
+  }
   res.set("Cache-Control", "no-cache");
-  return res.json({ success: true, data: siteSettings.publicSettings() });
+  return res.json({ success: true, data: { ...siteSettings.publicSettings(), privacy_notice: privacyNotice } });
 };
 
 /** Web app manifest, so "Add to home screen" uses the configured name/icon. */

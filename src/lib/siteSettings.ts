@@ -55,6 +55,9 @@ export type PublicSiteSettings = {
   };
   banner: { title: string; message: string; level: 'info' | 'warning' | 'critical'; ends_at: string | null } | null;
   maintenance: { enabled: boolean; message: string };
+  /** The Privacy Notice's version (Portal Settings → Privacy): a browser that
+   * agreed to an older one is asked again (cookieConsent.ts). */
+  privacy_notice: { version: number; updated_at: string | null };
 };
 
 export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
@@ -101,6 +104,7 @@ export const DEFAULT_SITE_SETTINGS: PublicSiteSettings = {
   },
   banner: null,
   maintenance: { enabled: false, message: 'The portal is undergoing scheduled maintenance. Please try again later.' },
+  privacy_notice: { version: 1, updated_at: null },
 };
 
 let current: PublicSiteSettings = DEFAULT_SITE_SETTINGS;
@@ -121,6 +125,10 @@ function merge(data: any): PublicSiteSettings {
     cookie_notice: { ...d.cookie_notice, ...(data?.cookie_notice || {}) },
     banner: data?.banner && typeof data.banner.message === 'string' ? data.banner : null,
     maintenance: { ...d.maintenance, ...(data?.maintenance || {}) },
+    privacy_notice: {
+      version: Number(data?.privacy_notice?.version) || d.privacy_notice.version,
+      updated_at: data?.privacy_notice?.updated_at ?? null,
+    },
   };
 }
 

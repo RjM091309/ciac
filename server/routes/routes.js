@@ -50,6 +50,7 @@ module.exports = function pageRouter(app) {
   app.use("/api/quick-tasks", require("./r_quick_tasks"));
   app.use("/api/audit-logs", require("./r_audit_logs"));
   app.use("/api/site-settings", require("./r_site_settings"));
+  app.use("/api/privacy-notice", require("./r_privacy_notice"));
   app.use("/api/documents", require("./r_documents"));
   app.use("/api/permits", require("./r_permits"));
   app.use("/api/reports", require("./r_reports"));

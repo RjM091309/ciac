@@ -8,6 +8,8 @@ import { ConfirmModal } from '../ui/ConfirmModal';
 import { NoAutofillPasswordInput } from '../ui/NoAutofillPasswordInput';
 import { DatePicker } from '../ui/DatePicker';
 import { bannerHeading, loadSiteSettings, resolveLogo, type LogoAsset } from '../../lib/siteSettings';
+import { PrivacyNoticeEditor } from './PrivacyNoticeEditor';
+import { formatWhen, GroupHeader, Toggle } from './portalControls';
 
 // Portal Settings (settings:portal, administrators only). Everything an admin
 // can change about the portal itself without a developer. The server is the
@@ -106,7 +108,8 @@ const FIELD_HELP: Record<string, string> = {
   org_name: 'Shown in the footer copyright line.',
   support_email: 'Shown on the login page (Support) and at the end of every email.',
   support_phone: 'Shown with the support email.',
-  privacy_url: 'The login page "Privacy" link. Must start with https://.',
+  privacy_url:
+    'Optional. Leave empty to use the built-in Privacy Notice page (/privacy, edited in the Privacy Notice tab). Set an https:// link only to send people to a page hosted elsewhere instead.',
   terms_url: 'The login page "Terms" link. Must start with https://.',
   cookie_title: 'Heading of the cookie notice shown before the first sign-in.',
   cookie_message: 'Shown as one paragraph; line breaks are turned into spaces.',
@@ -258,13 +261,6 @@ function DateTimeField({
   );
 }
 
-function formatWhen(iso: string | null): string {
-  if (!iso) return '';
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? ''
-    : d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
-}
 
 function formatBytes(n: number): string {
   return n >= 1024 * 1024 ? `${Math.round(n / (1024 * 1024))} MB` : `${Math.round(n / 1024)} KB`;
@@ -296,34 +292,6 @@ function valuesEqual(a: unknown, b: unknown) {
 
 /* ------------------------------- controls ------------------------------- */
 
-function Toggle({ checked, onChange, label, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      aria-label={label}
-      disabled={disabled}
-      onClick={() => onChange(!checked)}
-      className="relative box-border flex h-7 w-[3.25rem] shrink-0 items-center overflow-hidden rounded-full px-0.5 transition-[background-color,opacity] duration-200 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--nav-active-bg)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface)] disabled:cursor-not-allowed disabled:opacity-40"
-      style={{
-        backgroundColor: checked ? 'var(--nav-active-bg)' : 'rgba(148, 163, 184, 0.28)',
-        boxShadow: checked ? '0 0 0 1px rgba(255,255,255,0.12) inset' : '0 0 0 1px var(--border-subtle) inset',
-      }}
-    >
-      <Check
-        className="pointer-events-none absolute left-1.5 top-1/2 h-3 w-3 -translate-y-1/2 transition-opacity"
-        strokeWidth={3}
-        style={{ color: 'var(--nav-active-text, #fff)', opacity: checked ? 0.95 : 0 }}
-      />
-      <span
-        className="pointer-events-none relative z-[1] h-6 w-6 shrink-0 rounded-full bg-white shadow-md transition-transform duration-200"
-        style={{ transform: checked ? 'translateX(1.5rem)' : 'translateX(0)', boxShadow: '0 1px 3px rgba(0,0,0,0.2)' }}
-      />
-    </button>
-  );
-}
-
 function Notice({ tone, children }: { tone: 'info' | 'warning'; children: React.ReactNode }) {
   const Icon = tone === 'warning' ? AlertTriangle : Info;
   return (
@@ -338,15 +306,6 @@ function Notice({ tone, children }: { tone: 'info' | 'warning'; children: React.
     >
       <Icon size={13} className="mt-px shrink-0" style={{ color: tone === 'warning' ? '#f59e0b' : 'var(--text-muted)' }} />
       <div className="min-w-0">{children}</div>
-    </div>
-  );
-}
-
-function GroupHeader({ title, hint }: { title: string; hint?: string }) {
-  return (
-    <div className="mb-2">
-      <div className="text-[10px] font-semibold text-secondary uppercase tracking-widest">{title}</div>
-      {hint ? <div className="text-[12px] text-secondary">{hint}</div> : null}
     </div>
   );
 }
@@ -881,6 +840,10 @@ function ImageSlot({
 
 export function PortalSettings() {
   const [activeTab, setActiveTab] = useState<SectionKey>('branding');
+  // The Privacy tab is its own editor (PrivacyNoticeEditor), not a settings
+  // section; it stays mounted while hidden so its unsaved edits survive tab switches.
+  const [privacyTab, setPrivacyTab] = useState(false);
+  const [privacyDirty, setPrivacyDirty] = useState(false);
   const [data, setData] = useState<AdminData | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -1466,14 +1429,17 @@ export function PortalSettings() {
             <button
               key={t.key}
               role="tab"
-              aria-selected={activeTab === t.key}
+              aria-selected={!privacyTab && activeTab === t.key}
               className="relative flex-1 min-w-0 rounded-lg px-1.5 sm:px-3 py-2 flex flex-col gap-0.5 text-center lg:text-left transition-colors cursor-pointer"
               style={
-                activeTab === t.key
+                !privacyTab && activeTab === t.key
                   ? { backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }
                   : { backgroundColor: 'transparent', color: 'var(--text)' }
               }
-              onClick={() => setActiveTab(t.key)}
+              onClick={() => {
+                setActiveTab(t.key);
+                setPrivacyTab(false);
+              }}
             >
               <span className="hidden lg:block text-[10px] font-semibold uppercase tracking-widest opacity-80">{t.caption}</span>
               <span className="inline-flex items-center justify-center lg:justify-start gap-1.5 text-[11px] sm:text-sm font-bold leading-tight tracking-tight min-w-0">
@@ -1489,10 +1455,39 @@ export function PortalSettings() {
               </span>
             </button>
           ))}
+          <button
+            key="privacy"
+            role="tab"
+            aria-selected={privacyTab}
+            className="relative flex-1 min-w-0 rounded-lg px-1.5 sm:px-3 py-2 flex flex-col gap-0.5 text-center lg:text-left transition-colors cursor-pointer"
+            style={
+              privacyTab
+                ? { backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }
+                : { backgroundColor: 'transparent', color: 'var(--text)' }
+            }
+            onClick={() => setPrivacyTab(true)}
+          >
+            <span className="hidden lg:block text-[10px] font-semibold uppercase tracking-widest opacity-80">Public page</span>
+            <span className="inline-flex items-center justify-center lg:justify-start gap-1.5 text-[11px] sm:text-sm font-bold leading-tight tracking-tight min-w-0">
+              <span className="md:hidden truncate">Privacy</span>
+              <span className="hidden md:inline truncate">Privacy Notice</span>
+              {privacyDirty ? (
+                <span
+                  aria-label="Unsaved changes"
+                  title="Unsaved changes"
+                  className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-amber-400"
+                />
+              ) : null}
+            </span>
+          </button>
         </div>
       </div>
 
-      <div className="glass-card p-3 sm:p-5 !border-transparent" style={{ backgroundColor: 'var(--surface)' }}>
+      <div className={`glass-card p-3 sm:p-5 !border-transparent ${privacyTab ? '' : 'hidden'}`} style={{ backgroundColor: 'var(--surface)' }}>
+        <PrivacyNoticeEditor onDirtyChange={setPrivacyDirty} />
+      </div>
+
+      <div className={`glass-card p-3 sm:p-5 !border-transparent ${privacyTab ? 'hidden' : ''}`} style={{ backgroundColor: 'var(--surface)' }}>
         {loading && !data ? (
           <div className="space-y-3 py-2">
             <Skeleton className="h-6 w-48 rounded-lg" />

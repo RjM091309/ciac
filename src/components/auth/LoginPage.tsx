@@ -47,7 +47,7 @@ async function loginRequest(args: {
       ...(token ? { token } : {}),
       ...(newPassword ? { newPassword } : {}),
       ...(consent && !consent.recorded
-        ? { consent: { version: consent.version, accepted_at: consent.accepted_at } }
+        ? { consent: { version: consent.version, notice_version: consent.notice_version ?? 1, accepted_at: consent.accepted_at } }
         : {}),
     }),
   });
@@ -105,13 +105,25 @@ function LoginNotice({
 }
 
 /** Privacy / Terms: an https link from Portal Settings, opened in a new tab;
- * falls back to a "not configured" note when none is set. */
-function FooterLink({ href, label, onMissing }: { href: string; label: string; onMissing: () => void }) {
+ * falls back to `fallbackHref` (an in-app page, e.g. /privacy) or, without
+ * one, to a "not configured" note. */
+function FooterLink({
+  href,
+  label,
+  onMissing,
+  fallbackHref,
+}: {
+  href: string;
+  label: string;
+  onMissing: () => void;
+  fallbackHref?: string;
+}) {
   // The server only stores https:// links; checked again so nothing else
   // (javascript:, data:) could ever end up in an href here.
-  if (href && /^https:\/\//i.test(href)) {
+  const target = href && /^https:\/\//i.test(href) ? href : fallbackHref && fallbackHref.startsWith('/') ? fallbackHref : '';
+  if (target) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="hover:opacity-80">
+      <a href={target} target="_blank" rel="noopener noreferrer" className="hover:opacity-80">
         {label}
       </a>
     );
@@ -1311,7 +1323,7 @@ export function LoginPage(props: {
         </motion.div>
 
         <div className="w-full mt-8 sm:mt-10 flex justify-center gap-5 sm:gap-8 text-[9px] sm:text-[10px] uppercase tracking-[0.16em] sm:tracking-widest text-secondary opacity-50 xl:hidden">
-          <FooterLink href={brand.privacy_url} label="Privacy" onMissing={() => setMessage({ type: 'muted', text: 'Privacy policy not configured.' })} />
+          <FooterLink href={brand.privacy_url} fallbackHref="/privacy" label="Privacy" onMissing={() => setMessage({ type: 'muted', text: 'Privacy policy not configured.' })} />
           <FooterLink href={brand.terms_url} label="Terms" onMissing={() => setMessage({ type: 'muted', text: 'Terms not configured.' })} />
           <button
             type="button"
