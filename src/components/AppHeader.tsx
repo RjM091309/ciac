@@ -20,7 +20,7 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ChangePasswordModal } from './ChangePasswordModal';
 import { ConfirmModal } from './ui/ConfirmModal';
 import { cn } from '../lib/utils';
@@ -90,6 +90,26 @@ function getNotificationTypeMeta(item: NotificationItem): { Icon: LucideIcon; to
   }
 }
 
+/** Header dropdowns (notifications, account menu): the panel pops out of its
+ * button from half size with a small bounce, and shrinks back into it on
+ * close. It turns opaque early and fades late, so the growing and shrinking
+ * is what shows, not a fade. */
+const POPOVER_POP = {
+  initial: { opacity: 0, scale: 0.5 },
+  animate: {
+    opacity: 1,
+    scale: 1,
+    transition: { scale: { type: 'spring', stiffness: 380, damping: 24 }, opacity: { duration: 0.12 } },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.5,
+    transition: { duration: 0.2, ease: 'easeIn' },
+  },
+} as const;
+/** The same dropdowns when the user's system asks for reduced motion. */
+const POPOVER_FADE = { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } } as const;
+
 export function AppHeader({
   theme,
   onToggleTheme,
@@ -116,6 +136,7 @@ export function AppHeader({
   const [currentUser, setCurrentUser] = useState<{ username: string; role: string } | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     let cancelled = false;
@@ -747,10 +768,14 @@ export function AppHeader({
               )}
             </button>
 
+            {/* Pops out of the bell and shrinks back into it (POPOVER_POP), like the account menu. */}
+            <AnimatePresence>
             {notificationOpen && (
-              <div
+              <motion.div
                 className="brand-bar-panel absolute right-0 mt-2 w-[min(94vw,27rem)] rounded-2xl border z-[120] overflow-hidden"
+                {...(reduceMotion ? POPOVER_FADE : POPOVER_POP)}
                 style={{
+                  transformOrigin: 'calc(100% - 18px) 0%',
                   backgroundColor: 'var(--popover-bg)',
                   borderColor: 'var(--popover-border)',
                   boxShadow: 'var(--popover-shadow)',
@@ -916,8 +941,9 @@ export function AppHeader({
                     </button>
                   </div>
                 ) : null}
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </div>
 
           <ConfirmModal
@@ -990,10 +1016,7 @@ export function AppHeader({
                     border: '1px solid var(--popover-border)',
                     boxShadow: 'var(--popover-shadow)',
                   }}
-                  initial={{ opacity: 0, scale: 0.92 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.94 }}
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                  {...(reduceMotion ? POPOVER_FADE : POPOVER_POP)}
                 >
                   <span
                     className="absolute -top-[5px] right-[15px] h-2.5 w-2.5 rotate-45"
