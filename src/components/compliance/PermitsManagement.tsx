@@ -11,6 +11,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { useSessionStorageCachedResource } from '../../hooks/useSessionStorageCachedResource';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
 import { useLiveRefresh } from '../../lib/liveData';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'compliance:permits';
 
@@ -477,13 +478,13 @@ export function PermitsManagement({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search permits..."
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)]"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)]"
               style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
             />
           </div>
           {canAdd ? (
             <button
-              className="ml-auto shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3 h-9 text-[11px] font-semibold shadow-sm cursor-pointer whitespace-nowrap"
+              className={`ml-auto ${TOOLBAR_BTN_PRIMARY}`}
               style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
               onClick={openCreate}
             >

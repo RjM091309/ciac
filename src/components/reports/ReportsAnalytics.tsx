@@ -77,7 +77,7 @@ const MOBILE_SORT_OPTIONS = [
   { value: 'application_type_name', label: 'Type' },
   { value: 'status', label: 'Status' },
 ];
-const CHART_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16'];
+const CHART_COLORS = ['var(--ring-1)', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#84cc16'];
 
 // Shared Tooltip look for every chart on this page: themed so labels stay
 // readable in dark mode (recharts defaults to a white tooltip box with
@@ -92,7 +92,7 @@ const CHART_TOOLTIP_PROPS = {
   cursor: false,
   contentStyle: {
     fontSize: 11,
-    borderRadius: 8,
+    borderRadius: 'var(--app-radius)',
     backgroundColor: 'var(--tooltip-bg)',
     border: '1px solid var(--tooltip-border)',
     boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
@@ -968,7 +968,7 @@ function ApplicationsReport({ navigate }: { navigate?: (to: string, opts?: { rep
                   type="button"
                   onClick={() => setTrendRange(r.value)}
                   aria-pressed={trendRange === r.value}
-                  className="px-2 py-0.5 rounded text-[10px] font-semibold cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg text-[10px] font-semibold cursor-pointer"
                   style={
                     trendRange === r.value
                       ? { backgroundColor: 'var(--surface)', color: 'var(--text)' }

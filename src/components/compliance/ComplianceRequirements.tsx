@@ -9,6 +9,7 @@ import { Skeleton, TableSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
 import { AppSelect } from '../ui/AppSelect';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'compliance:inspections';
 
@@ -333,13 +334,35 @@ export function ComplianceRequirementsManagement({ onChanged }: { onChanged?: ()
     <div className="space-y-4 sm:space-y-5">
 
       <div className="glass-card p-3 sm:p-5 !border-transparent" style={{ backgroundColor: 'var(--surface)' }}>
-        <div className="flex items-center justify-between mb-3 gap-2">
-          <h3 className="text-sm font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-            Compliance Requirements List
-          </h3>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+            <div className="relative group w-full sm:w-72">
+              <Search
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--text)] transition-colors pointer-events-none"
+                size={14}
+              />
+              <input
+                type="text"
+                placeholder="Search requirements..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+                style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
+              />
+            </div>
+            <div className="w-full sm:w-72">
+              <AppSelect
+                compact
+                placeholder="All categories"
+                value={categoryFilter}
+                onChange={setCategoryFilter}
+                options={CATEGORIES}
+              />
+            </div>
+          </div>
           {canAdd ? (
             <button
-              className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-sm cursor-pointer"
+              className={`self-end sm:self-auto ${TOOLBAR_BTN_PRIMARY}`}
               style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
               onClick={openCreate}
             >
@@ -380,31 +403,6 @@ export function ComplianceRequirementsManagement({ onChanged }: { onChanged?: ()
           />
         ) : (
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
-              <div className="relative group w-full sm:w-72">
-                <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--text)] transition-colors pointer-events-none"
-                  size={14}
-                />
-                <input
-                  type="text"
-                  placeholder="Search requirements..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
-                  style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
-                />
-              </div>
-              <div className="w-full sm:w-72">
-                <AppSelect
-                  compact
-                  placeholder="All categories"
-                  value={categoryFilter}
-                  onChange={setCategoryFilter}
-                  options={CATEGORIES}
-                />
-              </div>
-            </div>
             {/* Phones: one card per requirement instead of a 7-column table */}
             <div className="sm:hidden space-y-2">
               {pagedItems.map((item) => (

@@ -44,6 +44,7 @@ Keep `STORAGE_DIR` **outside** `C:\ciac\server`, so replacing the code on an upd
 
 ```bash
 npm ci
+# New release only (sets the version in the footer): npm version X.Y.Z --no-git-tag-version
 npm run build          # output: dist/
 ```
 
@@ -266,6 +267,7 @@ For a temporary plain-HTTP period (e.g. staff training before the certificate is
 4. If `server/package.json` changed: `npm ci --omit=dev` in `C:\ciac\server`.
 5. Replace the contents of `C:\nginx\html\ciac` with the new `dist/`.
 6. `nssm start ciac-backend`
+7. Check the footer: it shows the version, and hovering it shows when the build was made. An old time means the old `dist/` is still in place (or the browser needs a refresh).
 
 Schema changes apply themselves on startup. Unused old tables listed in `server/config/legacyTables.js` are dropped on startup too, so take the regular DB backup before updating. A release note will say if a one-off script in `server/scripts/` must be run.
 

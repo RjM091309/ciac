@@ -2,9 +2,10 @@ import React from 'react';
 import { Skeleton, TableSkeleton } from './Skeleton';
 
 // Loading placeholders shaped like the page that's coming (used instead of a
-// spinner): the layout appears at once and fills in, so nothing jumps.
+// spinner) so nothing jumps when it arrives. Like every skeleton they only
+// show once a load is slow (see `.skeleton` in index.css).
 
-const card = 'rounded-2xl p-4 sm:p-5';
+const card = 'skeleton-frame rounded-2xl p-4 sm:p-5';
 const cardStyle: React.CSSProperties = { backgroundColor: 'var(--surface)', boxShadow: 'var(--float-shadow)' };
 
 /** A titled list: table on tablet/desktop, stacked cards on phones. */
@@ -17,7 +18,7 @@ export function ListSkeleton({ columns = 6, rows = 4 }: { columns?: number; rows
       </div>
       <div className="sm:hidden space-y-2.5">
         {Array.from({ length: rows }).map((_, i) => (
-          <div key={i} className="rounded-xl border p-3 space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
+          <div key={i} className="skeleton-frame rounded-xl border p-3 space-y-2" style={{ borderColor: 'var(--border-subtle)' }}>
             <div className="flex justify-between gap-2">
               <Skeleton className="h-3.5 w-32" />
               <Skeleton className="h-4 w-20 rounded-full" />

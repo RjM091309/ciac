@@ -126,6 +126,12 @@ export function LogoLoader({ onDone }: { onDone?: () => void }) {
     >
       <svg viewBox={`0 0 ${W} ${H}`} className="w-32 h-auto sm:w-36" aria-hidden>
         <defs>
+          {/* The PNG is black: in light theme every piece is repainted in the
+              brand navy (.ll-logo in index.css); dark theme inverts it to white. */}
+          <filter id="ll-tint" colorInterpolationFilters="sRGB">
+            <feFlood style={{ floodColor: 'var(--brand-navy)' }} />
+            <feComposite in2="SourceAlpha" operator="in" />
+          </filter>
           {/* 1. Frame: a thick stroke around the square, drawn on. */}
           <mask id="ll-frame" maskUnits="userSpaceOnUse">
             <rect

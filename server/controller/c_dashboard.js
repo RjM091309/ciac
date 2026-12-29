@@ -401,7 +401,6 @@ const STAT_FIELDS = {
   "dashboard:stats:pending": ["pending"],
   "dashboard:stats:approved": ["approved"],
   "dashboard:stats:disapproved": ["disapproved"],
-  "dashboard:stats:rejected": ["rejected"],
   "dashboard:stats:returned": ["returned"],
   "dashboard:stats:requirements": ["requirementsTotal", "requirementsVerified"],
   "dashboard:stats:locators": ["locators"],

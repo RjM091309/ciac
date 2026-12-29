@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Building2, ChevronLeft, ChevronRight, Clock, FileText, MoreHorizontal, Rocket, TrendingUp, XCircle } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Clock, FileText, Rocket, XCircle } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { useSiteSettings } from '../../lib/siteSettings';
 import { ComplianceOverview, type ComplianceDashboardData } from './ComplianceOverview';
+import { StatCard } from './StatCard';
 import {
   AttentionCard,
   PerformanceCard,
@@ -39,95 +40,6 @@ export type AdminDashboardData = {
   /** Compliance roll-up + expiry alarm (ComplianceInspection.getComplianceDashboard). */
   compliance?: ComplianceDashboardData;
 };
-
-const MetricCard = ({
-  title,
-  value,
-  icon: Icon,
-  trend,
-  trendValue,
-  onClick,
-}: {
-  title: string;
-  value: string | number;
-  icon: any;
-  trend?: 'up' | 'down';
-  trendValue?: string;
-  onClick?: () => void;
-}) => (
-  <div
-    role={onClick ? 'button' : undefined}
-    tabIndex={onClick ? 0 : undefined}
-    onClick={onClick}
-    onKeyDown={
-      onClick
-        ? (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              onClick();
-            }
-          }
-        : undefined
-    }
-    className={cn(
-      'glass-card p-3 sm:p-3.5 flex flex-col min-w-0 min-h-[112px] sm:min-h-[100px] sm:h-31 transition-colors group !border-transparent',
-      onClick && 'cursor-pointer hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nav-active-bg)]'
-    )}
-    style={{
-      backgroundColor: 'var(--surface)',
-    }}
-  >
-    {/* Fixed height for label row so value row aligns across all cards */}
-    <div className="flex justify-between items-center gap-2 min-w-0 h-8 sm:h-9 shrink-0">
-      <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
-        <div
-          className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl border transition-colors shrink-0"
-          style={{
-            backgroundColor: 'var(--control-bg)',
-            borderColor: 'var(--border-subtle)',
-          }}
-        >
-          <Icon
-            className="transition-colors"
-            size={18}
-            style={{ color: 'var(--text)' }}
-          />
-        </div>
-        <span className="text-[11px] sm:text-xs font-medium text-secondary truncate">{title}</span>
-      </div>
-      <button
-        type="button"
-        aria-label="More options"
-        onClick={(e) => e.stopPropagation()}
-        className="hidden sm:flex p-1 -m-1 rounded-full transition-colors shrink-0 touch-target items-center justify-center"
-        style={{
-          color: 'var(--text-muted)',
-        }}
-      >
-        <MoreHorizontal size={14} />
-      </button>
-    </div>
-
-    {/* Phone: value stacked over the chip (half-width cards are too narrow
-        for both on one line); sm+: side by side. */}
-    <div className="flex flex-col items-start sm:flex-row sm:items-end justify-end sm:justify-between pt-1 sm:pt-1.5 gap-1.5 sm:gap-2 flex-1 min-h-0 min-w-0">
-      <p className="text-2xl sm:text-xl font-bold tracking-tight leading-none truncate min-w-0 max-w-full" style={{ color: 'var(--text)' }}>
-        {value}
-      </p>
-      {trendValue && (
-        <div
-          className={cn(
-            'flex items-center gap-1 text-[9px] sm:text-[10px] font-bold px-2 py-1 rounded-full max-w-full min-w-0 sm:shrink-0 sm:max-w-none sm:min-w-fit',
-            trend === 'up' ? 'text-emerald-400 bg-emerald-400/10' : 'text-orange-400 bg-orange-400/10',
-          )}
-        >
-          <TrendingUp size={10} className={cn('shrink-0', trend === 'down' && 'rotate-180')} />
-          <span className="truncate">{trendValue}</span>
-        </div>
-      )}
-    </div>
-  </div>
-);
 
 type Navigate = (to: string, opts?: { replace?: boolean }) => void;
 
@@ -177,15 +89,14 @@ export function Dashboard({ data, navigate }: { data: AdminDashboardData | null;
         <div className="col-span-12 xl:col-span-8 flex flex-col gap-3 sm:gap-4 touch-landscape-top-left">
           {/* Welcome + Weather Card (from provided design) */}
           <div
-            className="relative overflow-hidden rounded-2xl px-4 py-4 sm:px-6 sm:py-6 !border-transparent"
+            className="brand-hero relative overflow-hidden rounded-2xl px-4 py-4 sm:px-6 sm:py-6 !border-transparent"
             style={{
               backgroundColor: 'var(--surface)',
-              boxShadow:
-                '0 6px 16px rgba(0,0,0,0.12), 0 0 0 1px color-mix(in oklab, var(--border-subtle) 70%, transparent)',
+              boxShadow: 'var(--panel-shadow)',
             }}
           >
             {/* Subtle Glow Effect */}
-            <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full bg-blue-600/30 blur-[100px]" />
+            <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full blur-[100px]" style={{ backgroundColor: 'var(--hero-glow)' }} />
 
             {/* Phone: compact hero — title, then clock + today's count on one row. */}
             <div className="relative sm:hidden">
@@ -207,7 +118,7 @@ export function Dashboard({ data, navigate }: { data: AdminDashboardData | null;
                 <div
                   className="flex items-center gap-2"
                 >
-                  <FileText size={16} className="shrink-0" style={{ color: 'var(--text)' }} />
+                  <FileText size={16} className="shrink-0" style={{ color: 'var(--icon-accent)' }} />
                   <div className="leading-tight">
                     <p className="text-base font-bold" style={{ color: 'var(--text)' }}>{totals.applicationsToday}</p>
                     <p className="text-[9px] text-secondary font-medium">submitted today</p>
@@ -261,7 +172,7 @@ export function Dashboard({ data, navigate }: { data: AdminDashboardData | null;
                   </div>
                   <FileText
                     className="w-10 h-10 md:w-12 md:h-12 shrink-0"
-                    style={{ color: 'var(--text)' }}
+                    style={{ color: 'var(--icon-accent)' }}
                   />
                 </div>
 
@@ -282,39 +193,37 @@ export function Dashboard({ data, navigate }: { data: AdminDashboardData | null;
           </div>
 
         {/* Metrics row directly under hero */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 touch-landscape-metrics">
-          <MetricCard
-            title="New Applications"
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 xl:flex-1 touch-landscape-metrics">
+          <StatCard
+            label="New Applications"
             value={totals.totalApplications}
             icon={FileText}
-            trend="up"
-            trendValue={`${totals.newApplications} new · ${totals.renewalApplications} renewal`}
+            note={`${totals.newApplications} new · ${totals.renewalApplications} renewal`}
             onClick={navigate ? () => navigate('/applications/new') : undefined}
           />
-          <MetricCard
-            title="Registered Businesses"
+          <StatCard
+            label="Registered Businesses"
             value={totals.registeredBusinesses}
             icon={Building2}
-            trend="up"
-            trendValue={`${totals.totalBusinesses} on record`}
+            note={`${totals.totalBusinesses} on record`}
             onClick={navigate ? () => navigate('/applications/proponents') : undefined}
           />
-          <MetricCard
-            title="Pending Review"
+          <StatCard
+            label="Pending Review"
             value={statusBreakdown.pending}
             icon={Clock}
-            trend={statusBreakdown.pending > 0 ? 'down' : 'up'}
-            trendValue={`${statusBreakdown.approved} approved`}
+            noteTone={statusBreakdown.pending > 0 ? 'warn' : 'good'}
+            note={`${statusBreakdown.approved} approved`}
             // Same statuses c_dashboard.js counts as pending (everything but DRAFT and the decided/returned ones).
             onClick={navigate ? () => navigate('/applications/new?status=SUBMITTED,RESUBMITTED,FOR_APPROVAL') : undefined}
           />
-          <MetricCard
-            title="Rejected / Returned"
+          <StatCard
+            label="Rejected / Returned"
             value={rejectedReturned}
             icon={XCircle}
             onClick={navigate ? () => navigate('/applications/new?status=REJECTED,RETURNED') : undefined}
-            trend={rejectedReturned > 0 ? 'down' : 'up'}
-            trendValue={`${statusBreakdown.rejected} rejected, ${statusBreakdown.returned} returned`}
+            noteTone={rejectedReturned > 0 ? 'warn' : 'good'}
+            note={`${statusBreakdown.rejected} rejected, ${statusBreakdown.returned} returned`}
           />
           </div>
         </div>

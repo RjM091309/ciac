@@ -10,7 +10,7 @@ import { ChangePasswordModal } from '../components/ChangePasswordModal';
 import { MyProfilePanel } from '../components/profile/MyProfilePanel';
 import { LoadingBar } from '../components/ui/LoadingBar';
 import { ControlPanelAccessProvider } from '../context/ControlPanelAccessContext';
-import { cn } from '../lib/utils';
+import { brandVar, cn } from '../lib/utils';
 import { switchTheme } from '../lib/themeSwitch';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 
@@ -48,8 +48,14 @@ const MOBILE_BREAKPOINT = 768;
  */
 const SIDEBAR_EXPANDED_MIN_WIDTH = 1025;
 
+/** The user's last collapse/expand choice, kept apart for tablet and wide widths. */
+const sidebarChoiceKey = (width: number) =>
+  width < SIDEBAR_EXPANDED_MIN_WIDTH ? 'sidebarCollapsed:tablet' : 'sidebarCollapsed:wide';
+
 function getSidebarDefaultCollapsed(width: number) {
   if (width < MOBILE_BREAKPOINT) return true; // mobile: drawer closed
+  const saved = window.localStorage.getItem(sidebarChoiceKey(width));
+  if (saved === '1' || saved === '0') return saved === '1';
   if (width < SIDEBAR_EXPANDED_MIN_WIDTH) return true; // tablet + iPad: icon rail (collapsed)
   return false; // wide desktop: expanded by default
 }
@@ -62,6 +68,7 @@ export function AppLayout({
   userRole,
   sidebarRoleOverride,
   sidebarPermissionOverride,
+  viewHref,
   userId,
   backendUrl,
   children,
@@ -78,6 +85,8 @@ export function AppLayout({
    * actual saved sidebar menu permissions, so AppSidebar shows what that
    * role really sees instead of the admin's own full access. */
   sidebarPermissionOverride?: Record<string, boolean> | null;
+  /** A page's URL, so desktop sidebar rows are real links (open in new tab). */
+  viewHref?: (view: string) => string | undefined;
   userId?: number | null;
   backendUrl: string;
   children: React.ReactNode;
@@ -160,7 +169,12 @@ export function AppLayout({
   const [profileOpen, setProfileOpen] = useState(false);
 
   const closeSidebar = () => setSidebarCollapsed(true);
-  const toggleSidebar = () => setSidebarCollapsed((prev) => !prev);
+  const toggleSidebar = () => {
+    const next = !sidebarCollapsed;
+    setSidebarCollapsed(next);
+    // On mobile this only opens/closes the sheet, which isn't a preference.
+    if (!isMobile) window.localStorage.setItem(sidebarChoiceKey(window.innerWidth), next ? '1' : '0');
+  };
   const toggleTheme = () => {
     switchTheme(() => {
       setThemeMode('manual');
@@ -176,7 +190,7 @@ export function AppLayout({
           primary:
             theme === 'dark'
               ? { main: '#ffffff', contrastText: '#000000' }
-              : { main: '#000000', contrastText: '#ffffff' },
+              : { main: brandVar('--brand-navy', '#000000'), contrastText: '#ffffff' },
           background:
             theme === 'dark'
               ? { default: '#000000', paper: '#0b0b0b' }
@@ -184,13 +198,13 @@ export function AppLayout({
           text:
             theme === 'dark'
               ? { primary: '#ffffff', secondary: 'rgba(255,255,255,0.72)' }
-              : { primary: '#000000', secondary: 'rgba(0,0,0,0.72)' },
+              : { primary: brandVar('--brand-ink', '#000000'), secondary: 'rgba(0,0,0,0.72)' },
           divider: theme === 'dark' ? 'rgba(255,255,255,0.18)' : 'rgba(0,0,0,0.18)',
         },
         typography: {
           fontFamily: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif',
         },
-        shape: { borderRadius: 12 },
+        shape: { borderRadius: 'var(--app-radius)' },
         components: {
           MuiButtonBase: {
             styleOverrides: {
@@ -306,6 +320,7 @@ export function AppLayout({
               collapsed={sidebarCollapsed}
               onToggleCollapse={toggleSidebar}
               permissionOverride={sidebarPermissionOverride}
+              viewHref={viewHref}
             />
           )}
 

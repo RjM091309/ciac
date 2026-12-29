@@ -100,6 +100,7 @@ export function DataTableControls({
               style={p === page ? { backgroundColor: 'var(--nav-active-bg)' } : undefined}
               onClick={() => onPageChange(p)}
               disabled={p === page}
+              aria-current={p === page ? 'page' : undefined}
               aria-label={`Page ${p}`}
             >
               {p}

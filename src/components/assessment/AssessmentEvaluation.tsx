@@ -41,6 +41,7 @@ import { useLiveRefresh } from '../../lib/liveData';
 import { ProponentInfoTab } from './ProponentInfoTab';
 import { PerformanceCommitmentTab } from './PerformanceCommitmentTab';
 import { StockholdersGisTab } from './StockholdersGisTab';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'assessment:queue';
 
@@ -684,17 +685,6 @@ export function AssessmentEvaluation({
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2">
-        <button
-          className="rounded-lg px-3 py-2 text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
-          style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
-          onClick={() => setCompletedOpen(true)}
-        >
-          <CheckCircle2 size={15} />
-          Completed ({summary?.by_stage?.COMPLETED ?? 0})
-        </button>
-      </div>
-
       <div className="glass-card p-4 sm:p-5 !border-transparent overflow-hidden" style={{ backgroundColor: 'var(--surface)' }}>
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
           <div className="relative group w-full sm:w-72">
@@ -706,7 +696,7 @@ export function AssessmentEvaluation({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`Search application / ${partyFor(track === 'renewal').p}...`}
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
             />
           </div>
@@ -733,6 +723,14 @@ export function AssessmentEvaluation({
               </div>
             ) : null}
           </div>
+          <button
+            className={`self-end sm:self-auto sm:ml-auto ${TOOLBAR_BTN_PRIMARY}`}
+            style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
+            onClick={() => setCompletedOpen(true)}
+          >
+            <CheckCircle2 size={14} />
+            Completed ({summary?.by_stage?.COMPLETED ?? 0})
+          </button>
         </div>
 
         {loading ? (
@@ -1037,7 +1035,7 @@ function CompletedQueueModal({
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={`Search application / ${partyFor(track === 'renewal').p}...`}
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
             />
           </div>
@@ -1605,7 +1603,7 @@ function ComplianceTab({
                 {canEditReqs ? (
                   <>
                     <button
-                      className="rounded px-2 py-1 text-[11px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="rounded-lg px-2 py-1 text-[11px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       style={{ borderColor: 'var(--border)' }}
                       disabled={busy || !hasDocument || r.status === 'VERIFIED' || r.status === 'REJECTED'}
                       title={
@@ -1629,7 +1627,7 @@ function ComplianceTab({
                       Verify
                     </button>
                     <button
-                      className="rounded px-2 py-1 text-[11px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="rounded-lg px-2 py-1 text-[11px] border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                       style={{ borderColor: 'var(--border)' }}
                       disabled={busy || !hasDocument || r.status === 'REJECTED' || r.status === 'VERIFIED'}
                       onClick={() => {
@@ -1645,7 +1643,7 @@ function ComplianceTab({
                       Reject
                     </button>
                     <button
-                      className="rounded px-2 py-1 text-[11px] border cursor-pointer inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
+                      className="rounded-lg px-2 py-1 text-[11px] border cursor-pointer inline-flex items-center gap-1 disabled:opacity-40 disabled:cursor-not-allowed"
                       style={{ borderColor: 'var(--border)' }}
                       disabled={busy}
                       onClick={() => {
@@ -1662,7 +1660,7 @@ function ComplianceTab({
                   </>
                 ) : null}
                 <button
-                  className="rounded px-2 py-1 text-[11px] border cursor-pointer inline-flex items-center gap-1"
+                  className="rounded-lg px-2 py-1 text-[11px] border cursor-pointer inline-flex items-center gap-1"
                   style={{ borderColor: 'var(--border)' }}
                   onClick={() => setThreadRequirement(r)}
                   title={`Discuss with the ${P}`}

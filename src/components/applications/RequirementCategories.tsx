@@ -10,6 +10,7 @@ import { Skeleton, TableSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { useSessionStorageCachedResource } from '../../hooks/useSessionStorageCachedResource';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'applications:requirements';
 
@@ -312,22 +313,6 @@ export function RequirementCategoriesManagement({ onChanged }: { onChanged?: () 
         <StatCard label="Deactivated" value={String(stats.inactive)} />
       </div>
 
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="min-w-0 text-sm sm:text-lg font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-          Requirement Categories List
-        </h3>
-        {canAdd ? (
-          <button
-            className="shrink-0 whitespace-nowrap rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
-            style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
-            onClick={openCreate}
-          >
-            <Plus size={15} />
-            New Category
-          </button>
-        ) : null}
-      </div>
-
       <div className="glass-card p-3 sm:p-5 !border-transparent overflow-hidden" style={{ backgroundColor: 'var(--surface)' }}>
         {error && (
           <div className="mb-3 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: 'var(--border-subtle)', color: '#fca5a5' }}>
@@ -346,10 +331,20 @@ export function RequirementCategoriesManagement({ onChanged }: { onChanged?: () 
               placeholder="Search categories..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
             />
           </div>
+          {canAdd ? (
+            <button
+              className={`self-end sm:self-auto ${TOOLBAR_BTN_PRIMARY}`}
+              style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
+              onClick={openCreate}
+            >
+              <Plus size={15} />
+              New Category
+            </button>
+          ) : null}
         </div>
 
         {isLoading ? (

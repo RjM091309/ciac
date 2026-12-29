@@ -12,6 +12,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { useSessionStorageCachedResource } from '../../hooks/useSessionStorageCachedResource';
 import { RequirementCategoriesManagement } from './RequirementCategories';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
+import { TOOLBAR_BTN_OUTLINE, TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'applications:requirements';
 const MENU_KEY_TYPES = 'settings:type-of-contract';
@@ -870,26 +871,6 @@ export function RequirementsManagement() {
         />
       </div>
 
-      <div className="flex items-center justify-end gap-2">
-        <button
-          className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
-          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--control-bg)', color: 'var(--text)' }}
-          onClick={() => setIsCategoriesOpen(true)}
-        >
-          <FolderOpen size={13} />
-          Requirement Categories
-        </button>
-        {canAdd ? (
-          <button
-            className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-sm cursor-pointer"
-            style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
-            onClick={openCreate}
-          >
-            + New Requirement
-          </button>
-        ) : null}
-      </div>
-
       {/* Requirement Categories maintenance (formerly its own File
           Maintenance page), in a side drawer over this page. */}
       <AnimatePresence>
@@ -998,7 +979,7 @@ export function RequirementsManagement() {
               placeholder="Search types or categories..."
               value={treeSearchQuery}
               onChange={(e) => setTreeSearchQuery(e.target.value)}
-              className="h-8 rounded-full pl-8 pr-3 text-[11px] w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-8 rounded-lg pl-8 pr-3 text-[11px] w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
             />
           </div>
@@ -1125,7 +1106,7 @@ export function RequirementsManagement() {
                             )}
                             style={
                               searchMatched
-                                ? { boxShadow: 'inset 0 0 0 1px var(--nav-active-bg)', borderRadius: 6 }
+                                ? { boxShadow: 'inset 0 0 0 1px var(--nav-active-bg)' }
                                 : undefined
                             }
                           >
@@ -1251,9 +1232,28 @@ export function RequirementsManagement() {
               placeholder="Search requirements..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
             />
+          </div>
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <button
+              className={TOOLBAR_BTN_OUTLINE}
+              style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--control-bg)', color: 'var(--text)' }}
+              onClick={() => setIsCategoriesOpen(true)}
+            >
+              <FolderOpen size={13} />
+              Requirement Categories
+            </button>
+            {canAdd ? (
+              <button
+                className={TOOLBAR_BTN_PRIMARY}
+                style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
+                onClick={openCreate}
+              >
+                + New Requirement
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -1613,7 +1613,7 @@ export function RequirementsManagement() {
                   placeholder="Search deactivated requirements..."
                   value={recoverySearch}
                   onChange={(e) => setRecoverySearch(e.target.value)}
-                  className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+                  className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
                   style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
                 />
               </div>

@@ -45,6 +45,7 @@ import { PropertyTypesModal, useCanManagePropertyTypes } from '../FileMaintenanc
 import { MglScheduleModal, buildMglSchedule, type MglSourceRow } from './MglScheduleModal';
 import { InvestmentYearsModal } from './InvestmentYearsModal';
 import { useLiveRefresh } from '../../lib/liveData';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 type ChangeRequestRow = {
   id: number;
@@ -2890,7 +2891,7 @@ export function ProponentsManagement({
               placeholder="Search locators..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{
                 backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)',
               }}
@@ -2934,7 +2935,7 @@ export function ProponentsManagement({
           </div>
           {canAdd ? (
           <button
-            className="shrink-0 h-9 rounded-lg px-3 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 shadow-sm cursor-pointer whitespace-nowrap"
+            className={TOOLBAR_BTN_PRIMARY}
             style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
             onClick={() => openCreate()}
           >
@@ -4736,7 +4737,7 @@ export function ProponentsManagement({
                           ? 'Copy the Primary Purpose from the Registration Information card'
                           : 'No Primary Purpose yet — copies the Business Activities into it'
                       }
-                      className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 hover:bg-[var(--selected-bg)]"
+                      className="inline-flex items-center gap-1 rounded-lg px-1.5 py-0.5 text-[10px] font-semibold cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 hover:bg-[var(--selected-bg)]"
                       style={{ color: 'var(--text)' }}
                     >
                       <Copy size={11} /> Same as Primary Purpose
@@ -4895,7 +4896,7 @@ export function ProponentsManagement({
                         disabled={loadingLocation}
                         aria-pressed={form.rate_period === value}
                         onClick={() => setForm((p) => ({ ...p, rate_period: value }))}
-                        className="rounded px-2 py-0.5 text-[11px] font-semibold cursor-pointer disabled:cursor-not-allowed"
+                        className="rounded-lg px-2 py-0.5 text-[11px] font-semibold cursor-pointer disabled:cursor-not-allowed"
                         style={
                           form.rate_period === value
                             ? { backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }

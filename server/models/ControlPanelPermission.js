@@ -26,6 +26,13 @@ const LOCATOR_MENU_KEYS = new Set([
   "me:activity",
 ]);
 
+// Pages whose API is requireRole("admin") whatever a role's menus say. A row
+// for one would only show a menu that opens to errors, so it is dropped on
+// read and on save, like a staff menu on the Locator role. (The admin role
+// itself is never looked up here: it bypasses every menu check.)
+const ADMIN_ONLY_MENU_KEYS = new Set(["settings:control-panel", "settings:audit-log", "settings:portal"]);
+const notAdminOnly = (row) => !ADMIN_ONLY_MENU_KEYS.has(String(row?.menu_key));
+
 async function isLocatorRole(roleId) {
   const locatorRoleId = await Role.getActiveRoleIdByName("proponent");
   return Boolean(locatorRoleId) && Number(locatorRoleId) === Number(roleId);
@@ -108,11 +115,12 @@ async function getSidebarPermissions(roleId) {
       [roleId]
     )
   );
-  return (await isLocatorRole(roleId)) ? rows.filter((r) => LOCATOR_MENU_KEYS.has(String(r.menu_key))) : rows;
+  return (await isLocatorRole(roleId)) ? rows.filter((r) => LOCATOR_MENU_KEYS.has(String(r.menu_key))) : rows.filter(notAdminOnly);
 }
 
 async function setSidebarPermissions(roleId, permissions) {
   await ensureSchema();
+  permissions = permissions.filter(notAdminOnly);
   if (await isLocatorRole(roleId)) {
     permissions = permissions.filter((row) => LOCATOR_MENU_KEYS.has(String(row?.menu_key)));
   }

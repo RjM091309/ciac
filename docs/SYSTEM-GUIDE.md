@@ -69,6 +69,10 @@ Account Officer has it (approved, registered, renewals) it's a **locator**.
 
 ## Screens
 
+The sidebar can be collapsed to icons (`»` / `«` at its foot; the choice is remembered per
+browser). Collapsed, hovering or focusing an icon shows its name, and System Settings / File
+Maintenance open their pages in a panel beside the icon.
+
 | Sidebar | Path | Menu key |
 |---|---|---|
 | Dashboard | `/dashboard` | — (widgets per role in Control Panel) |
@@ -82,7 +86,7 @@ Account Officer has it (approved, registered, renewals) it's a **locator**.
 | Reports & Analytics | `/reports/analytics` | `reports:analytics` |
 | System Settings → User Management | `/settings/users` | `settings:users` (Managers only) |
 | System Settings → Proponent Accounts | `/applications/locator-users` | `settings:locator-users` |
-| System Settings → Control Panel / Audit Log | `/settings/control-panel`, `/settings/audit-log` | `settings:control-panel`, `settings:audit-log` |
+| System Settings → Control Panel / Audit Log (administrators only — not offered to other roles in Control Panel) | `/settings/control-panel`, `/settings/audit-log` | `settings:control-panel`, `settings:audit-log` |
 | System Settings → Portal Settings | `/settings/portal` | admin only, never grantable |
 | System Settings → Workflow Topology | `/settings/workflow` | `settings:workflow` |
 | File Maintenance | Requirements, Industry Type, Type of Contract, Building, Land Use, Type of Property | `applications:requirements`, `settings:*` |
@@ -184,7 +188,7 @@ Detail in [PROCESS-MODULES.md](PROCESS-MODULES.md).
   EXPIRED / REVOKED is derived from the expiry date. Renewal Tracking lists the expiring ones.
 
 ### Records Management — ⚠️
-- Built: per-locator document storage and history, lease history, global search (application
+- Built: per-locator document storage and history, lease history, global search (a header icon that widens when clicked or with Ctrl+K; application
   no., business name, Ref No), audit trail, soft deletes.
 - Not built: archiving / retention rules for records, document version control beyond "latest
   upload wins" history. Backups are an operations task (see DEPLOY-WINDOWS.md §8).
@@ -206,6 +210,13 @@ Detail in [PROCESS-MODULES.md](PROCESS-MODULES.md).
 ---
 
 ## Cross-cutting conventions
+
+- **Borders:** panels and gray-filled boxes have none in light theme (soft shadow or fill instead: `--panel-shadow`, `--card-shadow`). Inputs, outline buttons, table rows and white form sections keep theirs.
+- **Version:** the footer badge shows `version` from the root `package.json`; hovering it shows when that build was made (`vite.config.ts` fills in both). To release, run `npm version X.Y.Z --no-git-tag-version`, then build: X for a big release, Y for a new feature, Z for fixes. Never type the number in a component.
+- **Design variables:** the block at the top of `src/index.css` is the single source for the look: `--brand-navy`, `--brand-navy-dark`, `--brand-orange`, `--brand-steel`, `--brand-ink`, `--app-radius` and `--nav-text-size` (sidebar, role tabs, dashboard tabs). Everything else derives from it: `--nav-active-*`, `--side-active-*`, `--heading`, `--panel-shadow`, `--card-shadow`, `--disabled-*`, `--table-head-*`, `--ring-*`, `--cat-*`. New screens use these, never a hex color, px radius or own shadow. Table headers and disabled solid buttons are styled automatically. MUI (date pickers) reads the same values through `brandVar()` in `src/lib/utils.ts`.
+- **Notifications panel** (`AppHeader.tsx`): a flat list, one row per notification. Color says the kind (`getNotificationTypeMeta`, shared `--tone-*`; red only for system alerts), never read/unread: unread rows get a dot, a bold title and `--unread-bg`. Mark as read and Dismiss show on hover or keyboard focus, always on touch screens. Header dropdowns share `--popover-bg`, `--popover-border` and `--popover-shadow`.
+- **Corners:** one radius, 8px, `--app-radius` (every `rounded-md` … `rounded-3xl` class) for cards, boxes, buttons, inputs, tabs and menu items. Exceptions: `rounded` (4px) for checkboxes and other tiny marks; `rounded-full` for badges, chips, avatars, switches and round icon buttons.
+- **Theme colors:** set once in `src/index.css`. Light theme uses the ciac.gov.ph colors: navy `#282974` (header bar, dashboard hero, headings, buttons, active menu), orange `#ffa303` (small accents only, never status), gray disabled buttons, a near-neutral page background `#f5f6f8` and navy-tinted table headers. Dark theme stays neutral black/gray.
 
 **Adding a new screen** touches the same files — copy an existing view:
 

@@ -19,7 +19,7 @@ type AppSelectProps = {
   /** No longer changes the look — every AppSelect now renders the standard
    * `.app-input` box. Kept so existing call sites still type-check. */
   compact?: boolean;
-  /** Control border radius. Defaults to 0.5rem, matching `.app-input`. */
+  /** Control border radius. Defaults to the app's one radius, matching `.app-input`. */
   radius?: string;
   /** Overrides the default control height (36px, same as `.app-input`). */
   minHeight?: number;
@@ -33,7 +33,7 @@ type AppSelectProps = {
 };
 
 // Unboxed, the control reproduces the `.app-input` text box (36px tall, 12px
-// text, 0.5rem radius, 16px text inset); `boxed` keeps the Locator form's
+// text, 8px radius, 16px text inset); `boxed` keeps the Locator form's
 // wrapper-supplied border as before.
 const createStyles = (radius: string, minHeight: number | undefined, boxed: boolean): StylesConfig<AppSelectOption, false> => ({
   control: (base, state) => ({
@@ -89,17 +89,20 @@ const createStyles = (radius: string, minHeight: number | undefined, boxed: bool
     ...base,
     backgroundColor: 'var(--surface)',
     border: '1px solid var(--input-border)',
+    borderRadius: 'var(--radius-lg)',
     boxShadow: '0 10px 30px rgba(0,0,0,.25)',
     overflow: 'hidden',
   }),
   menuList: (base) => ({
     ...base,
+    padding: 4,
     scrollbarWidth: 'thin',
     scrollbarColor: 'var(--border) transparent',
   }),
   option: (base, state) => ({
     ...base,
     fontSize: 12,
+    borderRadius: 'var(--radius-lg)',
     backgroundColor: state.isSelected ? 'var(--nav-active-bg)' : state.isFocused ? 'var(--selected-bg)' : 'transparent',
     color: state.isSelected ? 'var(--nav-active-text)' : 'var(--text)',
     cursor: 'pointer',
@@ -127,7 +130,7 @@ export function AppSelect({
   placeholder = 'Select...',
   isDisabled = false,
   isClearable = true,
-  radius = '0.5rem',
+  radius = 'var(--radius-lg)',
   minHeight,
   boxed = false,
   onChange,

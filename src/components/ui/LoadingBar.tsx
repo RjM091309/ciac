@@ -56,8 +56,9 @@ export function LoadingBar() {
         style={{
           width: `${progress}%`,
           transition: `width ${progress >= 100 ? 200 : 300}ms ease-out, opacity 200ms ease-out`,
-          backgroundColor: 'var(--nav-active-bg)',
-          boxShadow: '0 0 8px var(--nav-active-bg)',
+          // Not --nav-active-bg: navy on the light theme's navy header is invisible.
+          backgroundColor: 'var(--nav-active-mark)',
+          boxShadow: '0 0 8px var(--nav-active-mark)',
           opacity: progress >= 100 ? 0 : 1,
         }}
       />

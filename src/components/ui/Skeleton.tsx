@@ -3,10 +3,12 @@ import { cn } from '../../lib/utils';
 
 interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {}
 
+/** Hidden for its first 400ms (`.skeleton` in index.css), so a fast response
+ * goes straight to the content and only a slow one shows a placeholder. */
 export function Skeleton({ className, ...props }: SkeletonProps) {
   return (
     <div
-      className={cn('animate-pulse rounded-md bg-[var(--border)] dark:bg-[var(--border)]', className)}
+      className={cn('skeleton rounded-md bg-[var(--border)] dark:bg-[var(--border)]', className)}
       {...props}
     />
   );
@@ -23,7 +25,7 @@ export function TableSkeleton({
   className?: string;
 }) {
   return (
-    <div className={cn('w-full overflow-hidden', className)}>
+    <div className={cn('skeleton-frame w-full overflow-hidden', className)}>
       <table className="min-w-full text-left text-xs">
         <thead>
           <tr style={{ borderBottom: '1px solid var(--border-subtle)' }}>

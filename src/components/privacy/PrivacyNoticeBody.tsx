@@ -14,7 +14,7 @@ import type { PrivacyNoticeContent, PrivacySection } from '../../lib/privacyNoti
 // types is ever inserted as HTML.
 
 export const PN = {
-  navy: '#262a75',
+  navy: 'var(--brand-navy)',
   headingNavy: '#000080',
   title: '#333333',
   text: '#333333',

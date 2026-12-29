@@ -53,7 +53,7 @@ const RangePickersDay = styled(PickersDay, {
       backgroundColor: theme.palette.primary.main,
       color: theme.palette.primary.contrastText,
       fontWeight: 700,
-      borderRadius: 0,
+      borderRadius: 'var(--app-radius)',
       '&:hover, &:focus': {
         backgroundColor: theme.palette.primary.dark,
       },
@@ -152,7 +152,7 @@ export function DatePicker({
   mode = 'range',
   placeholder = 'Enter Date',
   fullWidth = false,
-  rounded = 'full',
+  rounded = 'lg',
   dense = false,
   boxed = false,
   bordered = false,
@@ -288,7 +288,7 @@ export function DatePicker({
           paper: {
             sx: {
               overflow: 'hidden',
-              borderRadius: 0,
+              borderRadius: 'var(--app-radius)',
               // Tighter shell: hug calendar + presets; content sizes (cells, fonts) unchanged below
               width: { xs: 'calc(100vw - 12px)', sm: 'max-content' },
               maxWidth: 'calc(100vw - 16px)',
@@ -341,7 +341,7 @@ export function DatePicker({
                       textTransform: 'none',
                       px: 1.2,
                       py: 0.7,
-                      borderRadius: 0,
+                      borderRadius: 'var(--app-radius)',
                       minHeight: 34,
                       fontSize: 13,
                       flex: { xs: '1 1 calc(50% - 4px)', sm: 'initial' },
@@ -412,9 +412,9 @@ export function DatePicker({
                 width: { xs: 32, sm: 36 },
                 fontSize: { xs: 11, sm: 12 },
               },
-              '& .MuiIconButton-root, & .MuiPickersCalendarHeader-switchViewButton': { borderRadius: 0 },
+              '& .MuiIconButton-root, & .MuiPickersCalendarHeader-switchViewButton': { borderRadius: 'var(--app-radius)' },
               '& .MuiPickersDay-root': {
-                borderRadius: 0,
+                borderRadius: 'var(--app-radius)',
                 width: { xs: 32, sm: 36 },
                 height: { xs: 32, sm: 36 },
                 fontSize: { xs: 13, sm: 14 },
@@ -466,7 +466,7 @@ export function DatePicker({
             <Button
               size="small"
               fullWidth
-              sx={{ borderRadius: 0 }}
+              sx={{ borderRadius: 'var(--app-radius)' }}
               onClick={() => {
                 onChange(mode === 'single' ? null : [null, null]);
                 if (mode === 'single') setAnchorEl(null);
@@ -474,7 +474,7 @@ export function DatePicker({
             >
               Clear
             </Button>
-            <Button size="small" variant="contained" onClick={() => setAnchorEl(null)} fullWidth sx={{ borderRadius: 0 }}>
+            <Button size="small" variant="contained" onClick={() => setAnchorEl(null)} fullWidth sx={{ borderRadius: 'var(--app-radius)' }}>
               Save
             </Button>
           </Box>

@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Ban, Building2, ClipboardList, FileCheck, FileText, Inbox, LayoutDashboard, ListChecks, RotateCcw, ShieldCheck, XCircle } from 'lucide-react';
+import { Ban, Building2, ClipboardList, FileCheck, FileText, Inbox, LayoutDashboard, ListChecks, RotateCcw, ShieldCheck } from 'lucide-react';
 import { EmptyState } from '../ui/EmptyState';
 import { getStatusBadgeStyles } from './statusBadge';
 import { cn } from '../../lib/utils';
 import { balancedRowStyle } from '../../lib/balancedColumns';
 import { DataTableControls } from '../ui/DataTableControls';
 import { ComplianceOverview, type ComplianceDashboardData } from './ComplianceOverview';
+import { StatCard } from './StatCard';
 import {
   AttentionCard,
   LeaseExpiryCard,
@@ -130,22 +131,6 @@ const VIEW_COPY: Record<
   },
 };
 
-function StatCard({ label, value, icon: Icon }: { label: string; value: string | number; icon: any }) {
-  return (
-    <div className="glass-card p-3.5 flex flex-col gap-2 !border-transparent" style={{ backgroundColor: 'var(--surface)' }}>
-      <div className="flex items-center gap-2 min-w-0">
-        <div className="p-1.5 rounded-lg border shrink-0" style={{ backgroundColor: 'var(--control-bg)', borderColor: 'var(--border-subtle)' }}>
-          <Icon size={16} style={{ color: 'var(--text)' }} />
-        </div>
-        <span className="text-[11px] font-medium text-secondary leading-tight line-clamp-2 sm:truncate">{label}</span>
-      </div>
-      <p className="text-xl font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-        {value}
-      </p>
-    </div>
-  );
-}
-
 function formatDate(value: string | null) {
   if (!value) return '—';
   const d = new Date(value);
@@ -174,7 +159,6 @@ export function OfficerDashboard({
     { key: 'dashboard:stats:pending', label: 'Pending', value: stats.pending ?? 0, icon: Inbox },
     { key: 'dashboard:stats:approved', label: 'Approved', value: stats.approved ?? 0, icon: FileCheck },
     { key: 'dashboard:stats:disapproved', label: 'Disapproved', value: stats.disapproved ?? 0, icon: Ban },
-    { key: 'dashboard:stats:rejected', label: 'Rejected', value: stats.rejected ?? 0, icon: XCircle },
     { key: 'dashboard:stats:returned', label: 'Returned', value: stats.returned ?? 0, icon: RotateCcw },
     {
       key: 'dashboard:stats:requirements',
@@ -263,13 +247,13 @@ export function OfficerDashboard({
   return (
     <div className="space-y-4 sm:space-y-5">
       <div
-        className="relative overflow-hidden rounded-2xl px-4 py-5 sm:px-6 sm:py-6 !border-transparent"
+        className="brand-hero relative overflow-hidden rounded-2xl px-4 py-5 sm:px-6 sm:py-6 !border-transparent"
         style={{
           backgroundColor: 'var(--surface)',
-          boxShadow: '0 6px 16px rgba(0,0,0,0.12), 0 0 0 1px color-mix(in oklab, var(--border-subtle) 70%, transparent)',
+          boxShadow: 'var(--panel-shadow)',
         }}
       >
-        <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full bg-blue-600/30 blur-[100px]" />
+        <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full blur-[100px]" style={{ backgroundColor: 'var(--hero-glow)' }} />
         <div className="relative flex items-center gap-3">
           <div className="p-2.5 rounded-xl border shrink-0" style={{ backgroundColor: 'var(--control-bg)', borderColor: 'var(--border-subtle)' }}>
             {view === 'compliance' ? (

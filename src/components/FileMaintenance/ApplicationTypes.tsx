@@ -8,6 +8,7 @@ import { DataTableControls } from '../ui/DataTableControls';
 import { Skeleton, TableSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'settings:application-types';
 
@@ -316,13 +317,24 @@ export function ApplicationTypesManagement() {
       </div>
 
       <div className="glass-card p-3 sm:p-5 !border-transparent" style={{ backgroundColor: 'var(--surface)' }}>
-        <div className="flex items-center justify-between mb-3 gap-2">
-          <h3 className="text-sm font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-            Industry Types List
-          </h3>
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="relative group min-w-0 flex-1 sm:flex-none sm:w-72">
+            <Search
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--text)] transition-colors pointer-events-none"
+              size={14}
+            />
+            <input
+              type="text"
+              placeholder="Search industry types..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
+            />
+          </div>
           {canAdd ? (
             <button
-              className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-sm"
+              className={TOOLBAR_BTN_PRIMARY}
               style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
               onClick={openCreate}
             >
@@ -363,22 +375,6 @@ export function ApplicationTypesManagement() {
           />
         ) : (
           <div>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-              <div className="relative group w-full sm:w-72">
-                <Search
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--text)] transition-colors pointer-events-none"
-                  size={14}
-                />
-                <input
-                  type="text"
-                  placeholder="Search industry types..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
-                  style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
-                />
-              </div>
-            </div>
             {/* Phones: one card per application type instead of a 5-column table */}
             <div className="sm:hidden space-y-2">
               {pagedItems.map((item) => (

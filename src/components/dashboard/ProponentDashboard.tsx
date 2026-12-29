@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
-import { Building2, FileCheck, FileClock, FileText, Inbox, RotateCcw, XCircle } from 'lucide-react';
+import { Building2, FileCheck, FileClock, FileText, Inbox, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { EmptyState } from '../ui/EmptyState';
 import { getStatusBadgeStyles } from './statusBadge';
+import { StatCard } from './StatCard';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
 import { noLocatorProfileMessage } from '../../lib/locatorProfile';
 import { cn } from '../../lib/utils';
@@ -44,54 +45,6 @@ export type ProponentDashboardData = {
     requirementsVerified: number;
   };
 };
-
-function StatCard({
-  label,
-  value,
-  icon: Icon,
-  onClick,
-}: {
-  label: string;
-  value: string | number;
-  icon: any;
-  onClick?: () => void;
-}) {
-  return (
-    <div
-      role={onClick ? 'button' : undefined}
-      tabIndex={onClick ? 0 : undefined}
-      onClick={onClick}
-      onKeyDown={
-        onClick
-          ? (e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                onClick();
-              }
-            }
-          : undefined
-      }
-      className={cn(
-        'glass-card p-3.5 flex flex-col gap-2 !border-transparent transition-colors',
-        onClick && 'cursor-pointer hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nav-active-bg)]',
-      )}
-      style={{ backgroundColor: 'var(--surface)' }}
-    >
-      <div className="flex items-center gap-2">
-        <div
-          className="p-1.5 rounded-lg border shrink-0"
-          style={{ backgroundColor: 'var(--control-bg)', borderColor: 'var(--border-subtle)' }}
-        >
-          <Icon size={16} style={{ color: 'var(--text)' }} />
-        </div>
-        <span className="text-[11px] font-medium text-secondary truncate">{label}</span>
-      </div>
-      <p className="text-xl font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-        {value}
-      </p>
-    </div>
-  );
-}
 
 function formatDate(value: string | null) {
   if (!value) return '—';
@@ -139,13 +92,13 @@ export function ProponentDashboard({
   return (
     <div className="space-y-4 sm:space-y-5">
       <div
-        className="relative overflow-hidden rounded-2xl px-4 py-5 sm:px-6 sm:py-6 !border-transparent"
+        className="brand-hero relative overflow-hidden rounded-2xl px-4 py-5 sm:px-6 sm:py-6 !border-transparent"
         style={{
           backgroundColor: 'var(--surface)',
           boxShadow: 'var(--float-shadow)',
         }}
       >
-        <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full bg-blue-600/30 blur-[100px]" />
+        <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full blur-[100px]" style={{ backgroundColor: 'var(--hero-glow)' }} />
         <div className="relative flex items-center gap-3">
           <div className="p-2.5 rounded-xl border shrink-0" style={{ backgroundColor: 'var(--control-bg)', borderColor: 'var(--border-subtle)' }}>
             <Building2 size={22} style={{ color: 'var(--text)' }} />
@@ -162,7 +115,7 @@ export function ProponentDashboard({
       </div>
 
       {canShowWidget('dashboard:stats') && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
           <StatCard label="Total Applications" value={stats.total} icon={FileText} onClick={navigate ? () => navigate('/me/applications') : undefined} />
           <StatCard label="Drafts" value={stats.draft ?? 0} icon={FileClock} onClick={navigate ? () => navigate('/me/applications') : undefined} />
           <StatCard label="Pending" value={stats.pending} icon={Inbox} onClick={navigate ? () => navigate('/me/applications') : undefined} />
@@ -170,7 +123,6 @@ export function ProponentDashboard({
           {/* Disapproved is counted separately server-side (it isn't pending);
               to a Locator both outcomes read as "not approved". */}
           <StatCard label="Rejected" value={(stats.rejected ?? 0) + (stats.disapproved ?? 0)} icon={XCircle} onClick={navigate ? () => navigate('/me/applications') : undefined} />
-          <StatCard label="Returned" value={stats.returned ?? 0} icon={RotateCcw} onClick={navigate ? () => navigate('/me/applications') : undefined} />
           <StatCard
             label="Requirements Verified"
             value={`${stats.requirementsVerified}/${stats.requirementsTotal}`}

@@ -5,6 +5,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { noLocatorProfileMessage } from '../../lib/locatorProfile';
 import { getSiteSettings, useSiteSettings } from '../../lib/siteSettings';
 import { FormSkeleton } from '../ui/PortalSkeletons';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 type ProponentProfileData = {
   id: number;
@@ -226,13 +227,13 @@ export function ProponentProfile() {
   return (
     <div className="space-y-4 sm:space-y-5">
       <div
-        className="relative overflow-hidden rounded-2xl px-4 py-5 sm:px-6 sm:py-6 !border-transparent"
+        className="brand-hero relative overflow-hidden rounded-2xl px-4 py-5 sm:px-6 sm:py-6 !border-transparent"
         style={{
           backgroundColor: 'var(--surface)',
           boxShadow: 'var(--float-shadow)',
         }}
       >
-        <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full bg-blue-600/30 blur-[100px]" />
+        <div className="pointer-events-none absolute -top-32 -right-32 h-80 w-80 rounded-full blur-[100px]" style={{ backgroundColor: 'var(--hero-glow)' }} />
         <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <div
@@ -264,7 +265,7 @@ export function ProponentProfile() {
           {!editing && !hasPending ? (
             <button
               onClick={() => startEditing(p)}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-sm cursor-pointer shrink-0"
+              className={TOOLBAR_BTN_PRIMARY}
               style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
             >
               <PencilLine size={13} /> Request changes

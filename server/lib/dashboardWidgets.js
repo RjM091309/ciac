@@ -29,7 +29,9 @@ const WIDGETS = [
   { key: "dashboard:stats:pending", label: "Pending", parent: STATS_PARENT, requiresAnyMenu: [] },
   { key: "dashboard:stats:approved", label: "Approved", parent: STATS_PARENT, requiresAnyMenu: [] },
   { key: "dashboard:stats:disapproved", label: "Disapproved", parent: STATS_PARENT, requiresAnyMenu: [] },
-  { key: "dashboard:stats:rejected", label: "Rejected", parent: STATS_PARENT, requiresAnyMenu: [] },
+  // No "Rejected" card: nothing in the workflow sets an application to
+  // REJECTED any more (a refusal is DISAPPROVED), so it could only show 0.
+  // "Returned" = sent back to the evaluator by the Manager, not to the locator.
   { key: "dashboard:stats:returned", label: "Returned", parent: STATS_PARENT, requiresAnyMenu: [] },
   { key: "dashboard:stats:requirements", label: "Requirements Verified", parent: STATS_PARENT, requiresAnyMenu: [] },
   // Registered Locators (Account Officer: all for Level 1, their own for Level 2).

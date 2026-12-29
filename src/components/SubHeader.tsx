@@ -12,9 +12,11 @@ import { roleDisplayName } from '../lib/roleDisplay';
 export type DashboardPreviewRole = string;
 
 type SubHeaderProps = {
-  title?: string;
-  description?: string;
-  badge?: string;
+  /** Where this page sits, as the sidebar shows it: group (if any), then the
+   * page — e.g. ['Applications', 'New Proponent']. Blank parts are skipped. */
+  trail: (string | undefined)[];
+  /** The home icon: back to the dashboard. */
+  onHome?: () => void;
   /** Admin-only "preview other roles' dashboard" switcher. Omit to hide it. */
   previewRole?: DashboardPreviewRole;
   onPreviewRoleChange?: (role: DashboardPreviewRole) => void;
@@ -25,9 +27,8 @@ type SubHeaderProps = {
 };
 
 export function SubHeader({
-  title,
-  description,
-  badge,
+  trail,
+  onHome,
   previewRole,
   onPreviewRoleChange,
   previewStaffRoles = [],
@@ -37,6 +38,9 @@ export function SubHeader({
     ...previewStaffRoles.map((r) => ({ id: String(r.id), label: roleDisplayName(r.name), icon: UserCog })),
     { id: 'proponent', label: 'Locator', icon: User },
   ];
+
+  // A page named like its own group ("Applications" under "Applications") shows once.
+  const crumbs = trail.filter((part, i): part is string => Boolean(part) && part !== trail[i - 1]);
 
   const [shimmerRole, setShimmerRole] = useState<string | null>(null);
   const showRoleSwitcher = Boolean(onPreviewRoleChange);
@@ -80,15 +84,39 @@ export function SubHeader({
   return (
     <>
       {/* Breadcrumbs + Role tabs */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-3 sm:mb-4 min-w-0">
-        {/* Hidden on phones — the bottom nav already shows where you are. */}
-        <div className="hidden sm:flex items-center gap-2 text-xs font-medium text-secondary min-w-0">
-          <Home size={14} className="text-secondary shrink-0" />
-          <ChevronRight size={12} className="text-secondary/70 shrink-0" />
-          <span className="truncate text-[var(--text)]">
-            {badge ?? 'Dashboard'}
-          </span>
-        </div>
+      <div
+        className={cn(
+          'flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-3 sm:mb-4 min-w-0',
+          // Desktop: the role tabs hang 12px below this row (see below), so
+          // keep their usual gap to the page.
+          showRoleSwitcher && 'lg:mb-7',
+        )}
+      >
+        {/* The only place the page's name shows (there is no title block), so
+            it stays on phones too. */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-secondary min-w-0">
+          <button
+            type="button"
+            onClick={onHome}
+            aria-label="Dashboard"
+            title="Dashboard"
+            className="shrink-0 rounded-md p-1 -m-1 text-secondary hover:text-[var(--text)] transition-colors cursor-pointer"
+          >
+            <Home size={14} />
+          </button>
+          {crumbs.map((crumb, i) => (
+            <React.Fragment key={`${i}-${crumb}`}>
+              <ChevronRight size={12} className="text-secondary/70 shrink-0" />
+              {i === crumbs.length - 1 ? (
+                <span aria-current="page" className="truncate font-semibold text-[var(--text)]">
+                  {crumb}
+                </span>
+              ) : (
+                <span className="shrink-0 whitespace-nowrap">{crumb}</span>
+              )}
+            </React.Fragment>
+          ))}
+        </nav>
 
         {showRoleSwitcher && (
         <>
@@ -103,10 +131,10 @@ export function SubHeader({
             aria-label="Preview dashboard as role"
             onClick={() => setMenuOpen((o) => !o)}
             className={cn(
-              'relative flex items-center w-full min-h-[44px] rounded-full pl-3.5 pr-10 text-[11px] font-medium text-[var(--text)] cursor-pointer',
+              'relative flex items-center w-full min-h-[44px] rounded-xl pl-3.5 pr-10 text-[11px] font-medium text-[var(--text)] cursor-pointer',
               shimmerRole && 'shimmer-badge',
             )}
-            style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 82%, transparent)' }}
+            style={{ backgroundColor: 'var(--tabs-bg)' }}
           >
             <ActiveIcon size={14} className="shrink-0 text-secondary" />
             <span className="ml-2 text-secondary shrink-0">Preview as</span>
@@ -158,12 +186,16 @@ export function SubHeader({
 
         {/* Tablet/desktop: pill tabs. Left-aligned scroll container + mx-auto
             child centers the strip when it fits, but never clips the first
-            tab when it overflows (justify-center on a scroller does). */}
-        <div className="hidden sm:flex w-full lg:w-auto min-w-0 max-w-full overflow-x-auto overflow-y-hidden scrollbar-hide">
+            tab when it overflows (justify-center on a scroller does).
+            Desktop: the wrapper is only as tall as the breadcrumb's line and
+            the taller tab strip is centred over it, so the breadcrumb sits at
+            the same level here as on the pages without tabs. */}
+        <div className="hidden sm:flex lg:h-4 lg:items-center w-full lg:w-auto min-w-0 max-w-full">
+        <div className="flex w-full lg:w-auto min-w-0 max-w-full rounded-xl overflow-x-auto overflow-y-hidden scrollbar-hide">
           <div
-            className="flex w-max items-center gap-1.5 rounded-full px-1 py-1 snap-x snap-mandatory mx-auto lg:mr-0"
+            className="flex w-max items-center gap-1.5 rounded-xl px-1 py-1 snap-x snap-mandatory mx-auto lg:mr-0"
             style={{
-              backgroundColor: 'color-mix(in oklab, var(--control-bg) 82%, transparent)',
+              backgroundColor: 'var(--tabs-bg)',
               WebkitOverflowScrolling: 'touch',
             }}
           >
@@ -179,7 +211,7 @@ export function SubHeader({
                 aria-pressed={isActive}
                 onClick={() => selectRole(role.id)}
                 className={cn(
-                  'flex items-center gap-1.5 px-3 py-2 lg:py-1.5 min-h-[40px] lg:min-h-0 rounded-full text-[11px] font-medium transition-colors snap-start shrink-0 whitespace-nowrap',
+                  'flex items-center gap-1.5 px-3 2xl:gap-2 2xl:px-4 py-2 min-h-[40px] lg:min-h-0 rounded-lg text-xs 2xl:text-[length:var(--nav-text-size)] font-medium transition-colors snap-start shrink-0 whitespace-nowrap',
                   isActive
                     ? 'shadow-sm text-[var(--nav-active-text)]'
                     : 'text-secondary hover:text-[var(--text)] hover:bg-[var(--selected-bg)]',
@@ -194,7 +226,7 @@ export function SubHeader({
                 }
               >
                 <Icon
-                  size={13}
+                  size={16}
                   className={cn(
                     'shrink-0',
                     isActive ? 'text-[var(--nav-active-text)]' : 'text-secondary',
@@ -211,20 +243,9 @@ export function SubHeader({
           })}
         </div>
         </div>
+        </div>
         </>
         )}
-      </div>
-
-      {/* Page title */}
-      <div className="flex justify-between items-center mb-4 sm:mb-5">
-        <div className="space-y-0.5 min-w-0">
-          <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text)]">
-            {title ?? 'Overview'}
-          </h2>
-          <p className="text-xs text-secondary">
-            {description ?? 'Monitor key metrics and manage your platform'}
-          </p>
-        </div>
       </div>
     </>
   );

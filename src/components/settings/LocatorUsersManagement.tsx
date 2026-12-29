@@ -16,6 +16,7 @@ import { RowActionsMenu, type RowActionItem } from '../ui/RowActionsMenu';
 import { useSessionStorageCachedResource } from '../../hooks/useSessionStorageCachedResource';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
 import { useLiveRefresh } from '../../lib/liveData';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'settings:locator-users';
 
@@ -1708,30 +1709,13 @@ export function LocatorUsersManagement({
         className="glass-card p-4 sm:p-5 !border-transparent"
         style={{ backgroundColor: 'var(--surface)' }}
       >
-        <div className="flex items-center justify-between mb-3 gap-2">
-          <h3 className="text-sm font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-            Proponent Account List
-          </h3>
-          {canAdd && newRecordAllowed ? (
-            <button
-              className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
-              onClick={onNewRecord}
-              disabled={!locatorRole}
-              title={locatorRole ? undefined : 'No Locator role found — set it up in Manage Roles first.'}
-            >
-              + New Record
-            </button>
-          ) : null}
-        </div>
-
         {error && (
           <div className="mb-3 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: 'var(--border-subtle)', color: '#fca5a5' }}>
             {error}
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-3">
           <div className="relative group w-full sm:w-72">
             <Search
               className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--text)] transition-colors pointer-events-none"
@@ -1742,7 +1726,7 @@ export function LocatorUsersManagement({
               placeholder="Search proponent accounts..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{
                 backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)',
               }}
@@ -1752,7 +1736,7 @@ export function LocatorUsersManagement({
             <button
               type="button"
               onClick={() => setStatusFilterCodes([])}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold cursor-pointer shrink-0"
               style={{ backgroundColor: 'rgba(59,130,246,.14)', color: '#3b82f6', border: '1px solid rgba(59,130,246,.38)' }}
               title="Clear status filter"
             >
@@ -1764,12 +1748,23 @@ export function LocatorUsersManagement({
             <button
               type="button"
               onClick={() => setHasBusinessFilter(false)}
-              className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold cursor-pointer shrink-0"
               style={{ backgroundColor: 'rgba(59,130,246,.14)', color: '#3b82f6', border: '1px solid rgba(59,130,246,.38)' }}
               title="Clear filter"
             >
               Filtered: Has registered business
               <X size={12} />
+            </button>
+          ) : null}
+          {canAdd && newRecordAllowed ? (
+            <button
+              className={`self-end sm:self-auto sm:ml-auto ${TOOLBAR_BTN_PRIMARY}`}
+              style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
+              onClick={onNewRecord}
+              disabled={!locatorRole}
+              title={locatorRole ? undefined : 'No Locator role found — set it up in Manage Roles first.'}
+            >
+              + New Record
             </button>
           ) : null}
         </div>

@@ -134,7 +134,7 @@ export function AccountOfficerAssignment(_props: {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search application / locator..."
-                className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+                className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
                 style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
               />
             </div>

@@ -1422,8 +1422,8 @@ export function PortalSettings() {
         <div
           role="tablist"
           aria-label="Portal Settings tabs"
-          className="flex rounded-xl border p-1 gap-0.5"
-          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--control-bg)' }}
+          className="flex rounded-xl p-1 gap-0.5"
+          style={{ backgroundColor: 'var(--tabs-bg)' }}
         >
           {TABS.map((t) => (
             <button

@@ -3,6 +3,7 @@ import { Building2, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SidePanel } from '../ui/SidePanel';
 import { ConfirmModal } from '../ui/ConfirmModal';
+import { TOOLBAR_BTN_OUTLINE } from '../ui/buttons';
 
 type Department = { id: number; code: string; name: string; is_active: number | boolean };
 
@@ -108,7 +109,7 @@ export function DepartmentsPanel({
   return (
     <>
       <button
-        className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+        className={TOOLBAR_BTN_OUTLINE}
         style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--control-bg)', color: 'var(--text)' }}
         onClick={() => setOpen(true)}
       >

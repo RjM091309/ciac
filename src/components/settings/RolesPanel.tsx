@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { SidePanel } from '../ui/SidePanel';
 import { ConfirmModal } from '../ui/ConfirmModal';
 import { roleDisplayName } from '../../lib/roleDisplay';
+import { TOOLBAR_BTN_OUTLINE } from '../ui/buttons';
 
 type Role = { id: number; name: string; description: string | null; is_active: number | boolean };
 
@@ -157,7 +158,7 @@ export function RolesPanel({
   return (
     <>
       <button
-        className="inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-[11px] font-semibold cursor-pointer whitespace-nowrap"
+        className={TOOLBAR_BTN_OUTLINE}
         style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--control-bg)', color: 'var(--text)' }}
         onClick={() => setOpen(true)}
       >

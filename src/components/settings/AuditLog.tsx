@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ChevronRight, Download, Search, ShieldAlert, X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, Download, Search, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { AppSelect } from '../ui/AppSelect';
 import { DataTableControls } from '../ui/DataTableControls';
 import { TableSkeleton } from '../ui/Skeleton';
 import { EmptyState } from '../ui/EmptyState';
 import { DatePicker } from '../ui/DatePicker';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 type AuditLogRow = {
   id: number;
@@ -1591,19 +1592,12 @@ export function AuditLog() {
   );
 
   const inputClass =
-    'h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all';
+    'h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all';
   const inputStyle = { backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' };
 
   return (
     <div className="space-y-4 sm:space-y-5">
       <div ref={cardRef} className="glass-card p-3 sm:p-5 !border-transparent scroll-mt-4" style={{ backgroundColor: 'var(--surface)' }}>
-        {/* Phones: the page header right above already says this, so skip the repeat. */}
-        <div className="hidden sm:flex items-center gap-2 mb-1">
-          <ShieldAlert size={16} style={{ color: 'var(--text)' }} />
-          <h3 className="text-sm font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-            Audit Log
-          </h3>
-        </div>
         <p className="hidden sm:block text-[11px] text-secondary mb-4">
           Sign-ins, account and permission changes, record updates, and file access — for monitoring and compliance review.
           Click an entry for full details.
@@ -1692,7 +1686,7 @@ export function AuditLog() {
               <button
                 type="button"
                 onClick={clearDrillDowns}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3.5 h-9 text-xs font-semibold shadow-sm cursor-pointer"
+                className={TOOLBAR_BTN_PRIMARY}
                 style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
               >
                 <ArrowLeft size={14} />

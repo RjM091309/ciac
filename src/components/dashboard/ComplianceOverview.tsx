@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertTriangle, ArrowRight, CalendarClock, ClipboardCheck, FileClock, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CalendarClock, CalendarDays, CalendarRange, CalendarX, ClipboardCheck, FileClock, ListChecks, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { StatCard } from './StatCard';
 
 // Compliance section for the admin and Compliance Officer dashboards: an
 // alarm banner when documents have expired / are due within 30 days or
@@ -31,18 +32,6 @@ function fmtDate(value: string) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
-
-function Stat({ label, value, sub, color }: { label: string; value: React.ReactNode; sub?: string; color?: string }) {
-  return (
-    <div className="rounded-xl px-3 py-2 min-w-0" style={{ border: '1px solid var(--border-subtle)' }}>
-      <div className="text-[9px] font-semibold uppercase tracking-wide text-secondary truncate">{label}</div>
-      <div className="mt-0.5 text-xl font-bold tabular-nums leading-tight" style={{ color: color || 'var(--text)' }}>
-        {value}
-      </div>
-      {sub ? <div className="text-[10px] text-secondary truncate">{sub}</div> : null}
-    </div>
-  );
 }
 
 /** Widget keys (Control Panel → Dashboard Widgets, "Compliance" group). */
@@ -133,28 +122,30 @@ export function ComplianceOverview({
         </div>
 
         {statCount > 0 ? (
-        <div className={statCount === 8 ? 'grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2' : 'grid grid-cols-2 sm:grid-cols-4 gap-2'}>
+        <div className={statCount === 8 ? 'grid grid-cols-2 sm:grid-cols-4 2xl:grid-cols-8 gap-2' : 'grid grid-cols-2 sm:grid-cols-4 gap-2'}>
           {showSummary ? (
             <>
-              <Stat label="Fully complied" value={`${data.fullyComplied}/${data.locators}`} sub="locators" />
-              <Stat label="Items complied" value={`${compliedPct}%`} sub={`${data.items.complied} of ${data.items.total}`} color="#10b981" />
-              <Stat label="Awaiting review" value={data.awaitingReviewTotal} color={data.awaitingReviewTotal ? '#3b82f6' : undefined} />
+              <StatCard inset icon={ShieldCheck} label="Fully complied" value={`${data.fullyComplied}/${data.locators}`} sub="locators" />
+              <StatCard inset icon={ListChecks} label="Items complied" value={`${compliedPct}%`} sub={`${data.items.complied} of ${data.items.total}`} tone="#10b981" />
+              <StatCard inset icon={FileClock} label="Awaiting review" value={data.awaitingReviewTotal} tone={data.awaitingReviewTotal ? '#3b82f6' : undefined} />
             </>
           ) : null}
           {showExpiry ? (
             <>
-              <Stat label="Expired" value={data.expiry.expired} color={data.expiry.expired ? ALARM : undefined} />
-              <Stat label="≤ 1 month" value={data.expiry.within30} color={data.expiry.within30 ? ALARM : undefined} />
-              <Stat label="≤ 3 months" value={data.expiry.within90} color={data.expiry.within90 ? '#f59e0b' : undefined} />
-              <Stat label="≤ 6 months" value={data.expiry.within180} />
+              <StatCard inset icon={CalendarX} label="Expired" value={data.expiry.expired} tone={data.expiry.expired ? ALARM : undefined} />
+              <StatCard inset icon={CalendarClock} label="≤ 1 month" value={data.expiry.within30} tone={data.expiry.within30 ? ALARM : undefined} />
+              <StatCard inset icon={CalendarRange} label="≤ 3 months" value={data.expiry.within90} tone={data.expiry.within90 ? '#f59e0b' : undefined} />
+              <StatCard inset icon={CalendarDays} label="≤ 6 months" value={data.expiry.within180} />
             </>
           ) : null}
           {showSummary ? (
-            <Stat
+            <StatCard
+              inset
+              icon={ShieldAlert}
               label="At risk / Monitoring"
               value={`${data.standing.atRisk} / ${data.standing.monitoring}`}
               sub={data.overdueActions ? `${data.overdueActions} overdue action(s)` : 'from inspections'}
-              color={data.standing.atRisk ? ALARM : undefined}
+              tone={data.standing.atRisk ? ALARM : undefined}
             />
           ) : null}
         </div>

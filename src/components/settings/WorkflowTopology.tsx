@@ -858,7 +858,7 @@ export function WorkflowTopology() {
                           width: ICON,
                           height: ICON,
                           flexShrink: 0,
-                          borderRadius: 8,
+                          borderRadius: 'var(--app-radius)',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',

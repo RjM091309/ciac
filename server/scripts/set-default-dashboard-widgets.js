@@ -20,7 +20,6 @@ const DEFAULTS = {
     "dashboard:stats:approved": ON,
     "dashboard:stats:disapproved": ON,
     "dashboard:stats:returned": ON, // Return to Evaluator happens on new applications
-    "dashboard:stats:rejected": OFF, // not part of the current workflow
     "dashboard:stats:requirements": ON,
     "dashboard:stats:locators": OFF, // Account Officer only
     "dashboard:attention": ON,
@@ -39,7 +38,6 @@ const DEFAULTS = {
     "dashboard:stats:approved": ON,
     "dashboard:stats:disapproved": ON,
     "dashboard:stats:returned": OFF, // rare on renewals
-    "dashboard:stats:rejected": OFF, // not part of the current workflow
     "dashboard:stats:requirements": OFF, // replaced by Locators
     "dashboard:stats:locators": ON, // Registered Locators (Level 2: their own)
     "dashboard:attention": ON,

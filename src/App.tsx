@@ -6,12 +6,12 @@ import { SubHeader, type DashboardPreviewRole } from './components/SubHeader';
 import { FileCheck, FolderTree, ShieldCheck, Users, Loader2, Search, BarChart3, Settings2 } from 'lucide-react';
 import { LoginPage } from './components/auth/LoginPage';
 import { LogoLoader } from './components/ui/LogoLoader';
-import { PageSkeleton } from './components/ui/PageSkeleton';
+import { PageLoading } from './components/ui/PageLoading';
 import { ControlPanelAccessPreview, useControlPanelAccess, type CrudPermissionMap } from './context/ControlPanelAccessContext';
 import { Toaster } from 'sonner';
 import { useIdleSession } from './lib/idleSession';
 import { setMyProfile } from './lib/myProfile';
-import { formatMinutes, getSiteSettings, loadSiteSettings } from './lib/siteSettings';
+import { formatMinutes, getSiteSettings, loadSiteSettings, setPageTitle } from './lib/siteSettings';
 
 // Both pull in react-select (via AppSelect), which otherwise lands in the
 // entry chunk every visitor downloads before the login page renders.
@@ -76,7 +76,7 @@ function MenuGate({
 }) {
   const { ready, fullAccess, sidebarPermissions } = useControlPanelAccess();
   if (fullAccess || sidebarPermissions[menuKey]) return <>{children}</>;
-  if (!ready) return <PageSkeleton />;
+  if (!ready) return <PageLoading />;
   return <RedirectTo to="/dashboard" navigate={navigate} />;
 }
 
@@ -183,38 +183,14 @@ const PROPONENT_PATH_TO_VIEW: Record<string, ProponentView> = Object.entries(PRO
   {} as Record<string, ProponentView>
 );
 
-// {org} is replaced with the organization short name from Portal Settings.
-const PROPONENT_SUBHEADER: Record<ProponentView, { title: string; description: string; badge: string }> = {
-  dashboard: {
-    title: 'Dashboard',
-    description: 'Your lease applications and requirement status at a glance.',
-    badge: 'Overview',
-  },
-  'me:profile': {
-    title: 'My Business Profile',
-    description: 'Your registered business information and contact details on file with {org}.',
-    badge: 'Profile',
-  },
-  'me:applications': {
-    title: 'My Applications',
-    description: 'Track the status, requirements, documents, and contract of each lease application.',
-    badge: 'Applications',
-  },
-  'me:contracts-permits': {
-    title: 'Contracts & Permits',
-    description: 'Your executed lease contracts and the permits on record with {org}.',
-    badge: 'Compliance',
-  },
-  'me:compliance': {
-    title: 'Compliance',
-    description: 'Upload your compliance documents and follow your inspections, findings and standing with {org}.',
-    badge: 'Compliance',
-  },
-  'me:activity': {
-    title: 'Activity History',
-    description: 'A record of sign-ins and changes to your account and business profile.',
-    badge: 'Activity',
-  },
+// The page name each portal page shows in the breadcrumb (same as its sidebar label).
+const PROPONENT_PAGE_NAME: Record<ProponentView, string> = {
+  dashboard: 'Dashboard',
+  'me:profile': 'My Business Profile',
+  'me:applications': 'My Applications',
+  'me:contracts-permits': 'Contracts & Permits',
+  'me:compliance': 'Compliance',
+  'me:activity': 'Activity History',
 };
 
 // --- Main App ---
@@ -476,6 +452,22 @@ export default function App() {
       ),
   });
 
+  // Browser tab: "<page> · <tab title>", named like the breadcrumb. The sign-in
+  // and Privacy Notice pages keep their own titles.
+  const tabPageName =
+    authState !== 'authed' || path === '/privacy'
+      ? null
+      : isProponent
+        ? PROPONENT_PAGE_NAME[proponentView]
+        : view !== 'dashboard'
+          ? LANDING_CONFIG[view].title
+          : dashboardPreviewRole === 'proponent'
+            ? PROPONENT_PAGE_NAME[previewProponentView]
+            : 'Dashboard';
+  useEffect(() => {
+    setPageTitle(tabPageName);
+  }, [tabPageName]);
+
   useEffect(() => {
     // Once authenticated, default landing should be /dashboard
     if (authState === 'authed' && (path === '/' || path === '')) {
@@ -610,6 +602,15 @@ export default function App() {
               : handleViewChange
         }
         navigate={navigate}
+        // Sidebar rows become real links. Not in the admin's Locator preview:
+        // those pages only exist for a signed-in locator.
+        viewHref={
+          isProponent
+            ? (v: string) => PROPONENT_VIEW_TO_PATH[v as ProponentView]
+            : dashboardPreviewRole === 'proponent'
+              ? undefined
+              : (v: string) => VIEW_TO_PATH[v as AppView]
+        }
         userRole={user?.role || 'officer'}
         sidebarRoleOverride={
           isProponent
@@ -630,25 +631,28 @@ export default function App() {
         backendUrl={backendUrl}
         onLogout={() => logout()}
       >
-        {isProponent ? (
-          <SubHeader
-            title={PROPONENT_SUBHEADER[proponentView].title}
-            description={PROPONENT_SUBHEADER[proponentView].description.replace('{org}', getSiteSettings().branding.org_short_name)}
-            badge={PROPONENT_SUBHEADER[proponentView].badge}
-          />
-        ) : view === 'dashboard' ? (
-          <SubHeader
-            previewRole={dashboardPreviewRole}
-            onPreviewRoleChange={user?.role === 'admin' ? setDashboardPreviewRole : undefined}
-            previewStaffRoles={previewStaffRoles}
-          />
-        ) : (
-          <SubHeader
-            title={LANDING_CONFIG[view].title}
-            description={LANDING_CONFIG[view].description}
-            badge={LANDING_CONFIG[view].badge}
-          />
-        )}
+        <SubHeader
+          trail={
+            isProponent
+              ? [PROPONENT_PAGE_NAME[proponentView]]
+              : view !== 'dashboard'
+                ? [LANDING_CONFIG[view].group, LANDING_CONFIG[view].title]
+                : // Admin previewing the Locator portal: the portal page being shown.
+                  [dashboardPreviewRole === 'proponent' ? PROPONENT_PAGE_NAME[previewProponentView] : 'Dashboard']
+          }
+          onHome={() => {
+            if (isProponent) return handleProponentViewChange('dashboard');
+            if (view === 'dashboard') setPreviewProponentView('dashboard');
+            return handleViewChange('dashboard');
+          }}
+          {...(!isProponent && view === 'dashboard'
+            ? {
+                previewRole: dashboardPreviewRole,
+                onPreviewRoleChange: user?.role === 'admin' ? setDashboardPreviewRole : undefined,
+                previewStaffRoles,
+              }
+            : {})}
+        />
 
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
@@ -674,7 +678,7 @@ export default function App() {
               crudPermissions={previewCrudPermissions}
             >
             <ErrorBoundary resetKey={isProponent ? proponentView : view}>
-            <Suspense fallback={<PageSkeleton />}>
+            <Suspense fallback={<PageLoading />}>
               {isProponent ? (
                 proponentView === 'me:profile' ? (
                   <ProponentProfile />
@@ -767,9 +771,10 @@ export default function App() {
 }
 
 type LandingConfig = {
+  /** The page's name, as the sidebar and the breadcrumb show it. */
   title: string;
-  description: string;
-  badge: string;
+  /** The sidebar group it sits under: the breadcrumb's middle part. */
+  group?: string;
   icon: any;
   stats: { label: string; value: string; hint?: string }[];
   table: {
@@ -781,24 +786,20 @@ type LandingConfig = {
 const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   dashboard: {
     title: 'Dashboard',
-    description: 'High-level overview of applications, permits, and daily tasks.',
-    badge: 'Overview',
     icon: FolderTree,
     stats: [],
     table: { columns: [], rows: [] },
   },
   'applications:proponent-intake': {
     title: 'New Proponent',
-    description: 'Record a new proponent from the letter received and send it to a BDO to file the application.',
-    badge: 'Applications',
+    group: 'Applications',
     icon: Users,
     stats: [],
     table: { columns: [], rows: [] },
   },
   'applications:new': {
     title: 'Applications',
-    description: 'File, track, and manage lease applications for locators.',
-    badge: 'Applications',
+    group: 'Applications',
     icon: FileCheck,
     stats: [
       { label: 'Total New Applications', value: '18', hint: 'Last 30 days' },
@@ -816,8 +817,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'applications:renewals': {
     title: 'Renewal Queue',
-    description: "Renewals under review by the locator's Account Officer.",
-    badge: 'Renewal Queue',
+    group: 'Applications',
     icon: FileCheck,
     stats: [
       { label: 'Renewals This Year', value: '32' },
@@ -835,8 +835,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'applications:requirements': {
     title: 'Requirements',
-    description: 'Manage requirement definitions for new and renewal applications.',
-    badge: 'Applications',
+    group: 'File Maintenance',
     icon: FileCheck,
     stats: [
       { label: 'Total Requirements', value: '—' },
@@ -853,9 +852,8 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
     },
   },
   'assessment:queue': {
-    title: 'Assessment & Evaluation',
-    description: 'Review submitted applications, evaluate compliance, assess charges, and record findings.',
-    badge: 'Assessment',
+    title: 'Evaluation Queue',
+    group: 'Applications',
     icon: FileCheck,
     stats: [
       { label: 'In Assessment', value: '—' },
@@ -873,8 +871,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'approval:queue': {
     title: 'Approved Queue',
-    description: 'Approved applications waiting for the ACCOUNT OFFICER - MANAGER to assign an Account Officer. Assigned locators move to Registered Locator.',
-    badge: 'Approved Queue',
+    group: 'Applications',
     icon: FileCheck,
     stats: [
       { label: 'In Progress', value: '—' },
@@ -892,8 +889,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'compliance:permits': {
     title: 'Renewal Tracking',
-    description: 'Permits and lease contracts with their expiry — renew an expiring or expired one from here.',
-    badge: 'Renewal Tracking',
+    group: 'Applications',
     icon: ShieldCheck,
     stats: [
       { label: 'Valid Permits', value: '211' },
@@ -911,8 +907,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'compliance:inspections': {
     title: 'Compliance & Inspection',
-    description: 'Schedule inspections, record findings and corrective actions, and monitor locator compliance.',
-    badge: 'Compliance',
+    group: 'Compliance',
     icon: ShieldCheck,
     stats: [
       { label: 'Scheduled', value: '—' },
@@ -930,16 +925,14 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'reports:analytics': {
     title: 'Reports & Analytics',
-    description: 'Statistical overview of applications, permits, and inspections with printable and exportable reports.',
-    badge: 'Reports',
+    group: 'Reports',
     icon: BarChart3,
     stats: [],
     table: { columns: [], rows: [] },
   },
   'settings:users': {
     title: 'User Management',
-    description: 'Manage admin and staff accounts who assist in verification.',
-    badge: 'System',
+    group: 'System Settings',
     icon: Users,
     stats: [
       { label: 'Active Users', value: '34' },
@@ -957,8 +950,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:locator-users': {
     title: 'Proponent Accounts',
-    description: 'Manage login accounts for registered locators, kept separate from staff accounts.',
-    badge: 'System',
+    group: 'System Settings',
     icon: Users,
     stats: [
       { label: 'Active Accounts', value: '—' },
@@ -975,8 +967,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:proponents': {
     title: 'Registered Locator',
-    description: 'Master list of registered locator businesses, with lease/contract status pulled in automatically.',
-    badge: 'Directory',
+    group: 'Applications',
     icon: Users,
     stats: [
       { label: 'Total Locators', value: '—' },
@@ -993,8 +984,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:application-types': {
     title: 'Industry Type',
-    description: 'Manage industry types for file maintenance.',
-    badge: 'File Maintenance',
+    group: 'File Maintenance',
     icon: FileCheck,
     stats: [
       { label: 'Total Types', value: '—' },
@@ -1012,8 +1002,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:type-of-contract': {
     title: 'Type of Contract',
-    description: 'Manage types of contract for file maintenance.',
-    badge: 'File Maintenance',
+    group: 'File Maintenance',
     icon: FileCheck,
     stats: [
       { label: 'Total Types', value: '—' },
@@ -1027,8 +1016,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:land-use': {
     title: 'Land Use',
-    description: 'Manage land uses for file maintenance.',
-    badge: 'File Maintenance',
+    group: 'File Maintenance',
     icon: FolderTree,
     stats: [
       { label: 'Total Land Uses', value: '—' },
@@ -1042,8 +1030,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:property-types': {
     title: 'Type of Property',
-    description: 'Manage the types of property used on the Property Schedule.',
-    badge: 'File Maintenance',
+    group: 'File Maintenance',
     icon: FolderTree,
     stats: [
       { label: 'Total Types of Property', value: '—' },
@@ -1057,8 +1044,7 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:building': {
     title: 'Building',
-    description: 'Manage buildings for file maintenance.',
-    badge: 'File Maintenance',
+    group: 'File Maintenance',
     icon: FolderTree,
     stats: [
       { label: 'Total Buildings', value: '—' },
@@ -1072,16 +1058,14 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:audit-log': {
     title: 'Audit Log',
-    description: 'Logins, account changes, and permission changes — for monitoring and compliance review.',
-    badge: 'Security',
+    group: 'System Settings',
     icon: ShieldCheck,
     stats: [],
     table: { columns: [], rows: [] },
   },
   'settings:control-panel': {
     title: 'Control Panel',
-    description: 'Configure role-based access to sidebar menus and CRUD-capable modules.',
-    badge: 'Configuration',
+    group: 'System Settings',
     icon: FileCheck,
     stats: [
       { label: 'Tabs', value: '2' },
@@ -1099,15 +1083,14 @@ const LANDING_CONFIG: Record<AppView, LandingConfig> = {
   },
   'settings:portal': {
     title: 'Portal Settings',
-    description: 'Branding, outgoing email, integrations, security policy and announcements for the whole portal.',
-    badge: 'Configuration',
+    group: 'System Settings',
     icon: Settings2,
     stats: [],
     table: { columns: [], rows: [] },
-  },  'settings:workflow': {
+  },
+  'settings:workflow': {
     title: 'Workflow Topology',
-    description: 'An animated map of the application workflow — who acts at each step, from a new locator to renewal.',
-    badge: 'Configuration',
+    group: 'System Settings',
     icon: Settings2,
     stats: [],
     table: { columns: [], rows: [] },
@@ -1173,12 +1156,6 @@ function SectionLanding({ view }: { view: AppView }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="text-base sm:text-lg font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-          {config.title} List
-        </h3>
-      </div>
-
       <div
         className="glass-card p-4 sm:p-5 !border-transparent overflow-hidden"
         style={{ backgroundColor: 'var(--surface)' }}
@@ -1193,7 +1170,7 @@ function SectionLanding({ view }: { view: AppView }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search records..."
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{
                 backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)',
               }}

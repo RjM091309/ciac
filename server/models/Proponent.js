@@ -1673,6 +1673,9 @@ async function listProponentIdsForAccountOfficer(userId) {
 
 module.exports = {
   formatLeaseTerm,
+  // For scripts that create locators inside their own transaction.
+  generateLocatorRefNo,
+  replaceProponentProperties,
   listSublessorOptions,
   getSubleaseLinks,
   listProponentIdsForAccountOfficer,

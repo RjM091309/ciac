@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
-import { Building2, FileCheck2, FileText, History, KeyRound, LayoutDashboard, LogOut, Settings, ShieldCheck } from 'lucide-react';
+import { Building2, ChevronsLeft, ChevronsRight, FileCheck2, FileText, History, KeyRound, LayoutDashboard, LogOut, Settings, ShieldCheck } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { NavItem } from '../ui/NavItem';
+import { RailFlyout } from '../ui/RailFlyout';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
 import { useBottomNavTabs } from './ProponentBottomNav';
 import { SheetRow, SheetRowGroup, SheetSection, SheetTile, SheetTileGrid } from '../MobileMenuSheet';
 
-/** Tile icons for the mobile "More" sheet (the desktop list uses dots). */
+/** Icons for the mobile "More" sheet and the collapsed sidebar (the expanded list uses dots). */
 const SHEET_ICONS: Record<string, React.ComponentType<{ size?: number; strokeWidth?: number }>> = {
   dashboard: LayoutDashboard,
   'me:applications': FileText,
@@ -79,12 +81,15 @@ const SidebarItem = ({
   label,
   active,
   onClick,
+  href,
   collapsed,
 }: {
   icon: any;
   label: string;
   active?: boolean;
   onClick: () => void;
+  /** The page's URL: makes the row a real link (right-click / Ctrl+click → new tab). */
+  href?: string;
   collapsed?: boolean;
 }) => {
   const [shimmer, setShimmer] = useState(false);
@@ -96,31 +101,36 @@ const SidebarItem = ({
   };
 
   return (
-    <button
-      onClick={handleClick}
-      className={cn(
-        'flex items-center rounded-lg transition-all duration-200 w-full group cursor-pointer',
-        collapsed ? 'justify-center px-1.5 py-2.5' : 'justify-start gap-3 px-3 py-2',
-        active
-          ? 'shadow-sm text-[var(--nav-active-text)]'
-          : 'text-secondary hover:text-[var(--text)] hover:bg-[var(--selected-bg)]',
-        shimmer && 'shimmer-badge',
-      )}
-      style={active ? { backgroundColor: 'var(--nav-active-bg)' } : undefined}
-    >
-      <Icon
-        size={18}
+    <RailFlyout enabled={Boolean(collapsed)} label={label}>
+      <NavItem
+        href={href}
+        onActivate={handleClick}
+        aria-label={collapsed ? label : undefined}
+        aria-current={active ? 'page' : undefined}
         className={cn(
-          'transition-colors',
-          active ? 'text-[var(--nav-active-text)]' : 'text-secondary group-hover:text-[var(--text)]',
+          'flex items-center rounded-lg transition-all duration-200 w-full group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--side-sub-active-text)]',
+          collapsed ? 'justify-center px-1.5 py-2.5' : 'justify-start gap-3 px-3 py-2',
+          active
+            ? 'text-[var(--side-active-text)]'
+            : 'text-secondary hover:text-[var(--text)] hover:bg-[var(--selected-bg)]',
+          shimmer && 'shimmer-badge',
         )}
-      />
-      {!collapsed && (
-        <span className="flex-1 text-left text-[13px] font-medium tracking-tight leading-snug whitespace-nowrap overflow-hidden text-ellipsis">
-          {label}
-        </span>
-      )}
-    </button>
+        style={active ? { backgroundColor: 'var(--side-active-bg)' } : undefined}
+      >
+        <Icon
+          size={18}
+          className={cn(
+            'transition-colors',
+            active ? 'text-[var(--side-active-text)]' : 'text-secondary group-hover:text-[var(--text)]',
+          )}
+        />
+        {!collapsed && (
+          <span className="flex-1 text-left text-[length:var(--nav-text-size)] font-medium tracking-tight leading-snug whitespace-nowrap overflow-hidden text-ellipsis">
+            {label}
+          </span>
+        )}
+      </NavItem>
+    </RailFlyout>
   );
 };
 
@@ -133,9 +143,12 @@ export function ProponentSidebar({
   variant = 'default',
   permissionOverride,
   accountActions,
+  viewHref,
 }: {
   view: string;
   onViewChange: (view: string) => void;
+  /** A page's URL, so its row is a real link that can open in a new tab. */
+  viewHref?: (view: string) => string | undefined;
   onLogout: () => void;
   collapsed?: boolean;
   /** Desktop sidebar: the collapse/expand toggle in its footer. */
@@ -208,8 +221,7 @@ export function ProponentSidebar({
         className={cn('rounded-2xl overflow-hidden flex flex-col', isDrawer ? 'h-full min-h-0' : 'h-full')}
         style={{
           backgroundColor: 'var(--surface)',
-          boxShadow:
-            '0 8px 20px rgba(0,0,0,0.18), 0 0 0 1px color-mix(in oklab, var(--border-subtle) 70%, transparent)',
+          boxShadow: 'var(--panel-shadow)',
         }}
       >
         <nav className={cn('flex-1 px-3 py-5 flex flex-col items-stretch', isDrawer && 'min-h-0 overflow-y-auto')}>
@@ -219,6 +231,7 @@ export function ProponentSidebar({
                 icon={LayoutDashboard}
                 label={dashboardItem.label}
                 active={view === dashboardItem.key}
+                href={viewHref?.(dashboardItem.key)}
                 onClick={() => onViewChange(dashboardItem.key)}
                 collapsed={collapsed}
               />
@@ -230,9 +243,10 @@ export function ProponentSidebar({
               {portalItems.map((item) => (
                 <SidebarItem
                   key={item.key}
-                  icon={DotIcon}
+                  icon={(collapsed && SHEET_ICONS[item.key]) || DotIcon}
                   label={item.label}
                   active={view === item.key}
+                  href={viewHref?.(item.key)}
                   onClick={() => onViewChange(item.key)}
                   collapsed={collapsed}
                 />
@@ -249,32 +263,28 @@ export function ProponentSidebar({
         </nav>
 
         <div
-          className="px-3 py-3 border-t"
+          className="px-3 py-3"
           style={{
             backgroundColor: 'color-mix(in oklab, var(--control-bg) 60%, transparent)',
-            borderColor: 'var(--border-subtle)',
           }}
         >
           {/* Collapse/expand toggle (moved here from the header). Logout
               lives in the header's account menu on desktop, and in the
               mobile sheet's Account section. */}
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="flex items-center justify-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 w-full text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
-            style={{
-              backgroundColor: 'color-mix(in oklab, var(--control-bg) 88%, transparent)',
-            }}
-          >
-            <span className="flex flex-col items-center justify-center gap-[3px] w-4 h-4 shrink-0" aria-hidden>
-              <span className="w-3.5 h-0.5 rounded-full bg-current" />
-              <span className="w-3.5 h-0.5 rounded-full bg-current" />
-              <span className="w-3.5 h-0.5 rounded-full bg-current" />
-            </span>
-            {!collapsed && <span className="text-[13px] font-medium">Collapse</span>}
-          </button>
+          <RailFlyout enabled={Boolean(collapsed)} label="Expand sidebar">
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="flex items-center justify-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 w-full text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+              style={{
+                backgroundColor: 'color-mix(in oklab, var(--control-bg) 88%, transparent)',
+              }}
+            >
+              {collapsed ? <ChevronsRight size={18} aria-hidden /> : <ChevronsLeft size={18} aria-hidden />}
+              {!collapsed && <span className="text-[length:var(--nav-text-size)] font-medium">Collapse</span>}
+            </button>
+          </RailFlyout>
         </div>
       </div>
     </aside>

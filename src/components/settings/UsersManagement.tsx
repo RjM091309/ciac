@@ -17,6 +17,7 @@ import { formalName, staffLabel } from '../../lib/staffName';
 import { UserAvatar } from '../ui/UserAvatar';
 import { roleDisplayName } from '../../lib/roleDisplay';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'settings:users';
 
@@ -591,35 +592,6 @@ export function UsersManagement({
         className="glass-card p-4 sm:p-5 !border-transparent"
         style={{ backgroundColor: 'var(--surface)' }}
       >
-        {/* Phones: title on its own line, the two buttons split the row below it. */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2">
-          <h3 className="text-sm font-bold tracking-tight" style={{ color: 'var(--text)' }}>
-            User Management List
-          </h3>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-            {/* Control Panel → User Management add/edit/delete decides who can maintain departments. */}
-            {canAdd || canEdit || canDelete ? (
-              <DepartmentsPanel
-                onChanged={() => refresh({ showLoading: false })}
-                canAdd={canAdd}
-                canEdit={canEdit}
-                canDelete={canDelete}
-              />
-            ) : null}
-            {/* Roles are created/changed by administrators only (the API refuses everyone else). */}
-            {fullAccess ? <RolesPanel onChanged={() => refresh({ showLoading: false })} navigate={navigate} /> : null}
-            {canAdd ? (
-              <button
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-sm cursor-pointer whitespace-nowrap"
-                style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
-                onClick={openCreate}
-              >
-                + New User
-              </button>
-            ) : null}
-          </div>
-        </div>
-
         {error && (
           <div className="mb-3 rounded-lg border px-3 py-2 text-xs" style={{ borderColor: 'var(--border-subtle)', color: '#fca5a5' }}>
             {error}
@@ -637,11 +609,33 @@ export function UsersManagement({
               placeholder="Search users..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+              className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
               style={{
                 backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)',
               }}
             />
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+            {/* Control Panel → User Management add/edit/delete decides who can maintain departments. */}
+            {canAdd || canEdit || canDelete ? (
+              <DepartmentsPanel
+                onChanged={() => refresh({ showLoading: false })}
+                canAdd={canAdd}
+                canEdit={canEdit}
+                canDelete={canDelete}
+              />
+            ) : null}
+            {/* Roles are created/changed by administrators only (the API refuses everyone else). */}
+            {fullAccess ? <RolesPanel onChanged={() => refresh({ showLoading: false })} navigate={navigate} /> : null}
+            {canAdd ? (
+              <button
+                className={TOOLBAR_BTN_PRIMARY}
+                style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
+                onClick={openCreate}
+              >
+                + New User
+              </button>
+            ) : null}
           </div>
         </div>
 

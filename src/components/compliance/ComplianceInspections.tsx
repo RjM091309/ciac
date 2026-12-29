@@ -26,6 +26,7 @@ import { EmptyState } from '../ui/EmptyState';
 import { TableSkeleton } from '../ui/Skeleton';
 import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
 import { ComplianceRequirementsManagement } from './ComplianceRequirements';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 const MENU_KEY = 'compliance:inspections';
 
@@ -865,19 +866,6 @@ export function ComplianceInspections({
             )}
           </button>
         ))}
-        <div className="ml-auto shrink-0">
-          {perms.canAdd && tab === 'inspections' ? (
-            <button
-              className="rounded-lg px-3 py-1.5 text-[12px] font-semibold mb-1 whitespace-nowrap"
-              style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
-              onClick={() => setCreating({})}
-            >
-              <Plus size={13} className="inline mr-1" />
-              <span className="sm:hidden">New</span>
-              <span className="hidden sm:inline">New Inspection</span>
-            </button>
-          ) : null}
-        </div>
       </div>
 
       {tab === 'requirements' ? (
@@ -892,7 +880,12 @@ export function ComplianceInspections({
           }}
         />
       ) : tab === 'inspections' ? (
-        <InspectionsTab rows={rows} loading={loading} onOpen={(id) => setSelectedId(id)} />
+        <InspectionsTab
+          rows={rows}
+          loading={loading}
+          onOpen={(id) => setSelectedId(id)}
+          onNew={perms.canAdd ? () => setCreating({}) : undefined}
+        />
       ) : (
         <>
           {/* Same floating card as the other lists (Registered Locator, Renewal Tracking…). */}
@@ -908,7 +901,7 @@ export function ComplianceInspections({
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search locator / ref no…"
-                  className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+                  className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
                   style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
                 />
               </div>
@@ -1140,7 +1133,18 @@ function StatTile({
 
 /** Every inspection, newest first: search + status filter; a row opens the
  * inspection (findings, corrective actions, result). */
-function InspectionsTab({ rows, loading, onOpen }: { rows: InspectionRow[]; loading: boolean; onOpen: (id: number) => void }) {
+function InspectionsTab({
+  rows,
+  loading,
+  onOpen,
+  onNew,
+}: {
+  rows: InspectionRow[];
+  loading: boolean;
+  onOpen: (id: number) => void;
+  /** Set only for users who may add: shows New Inspection beside the filters. */
+  onNew?: () => void;
+}) {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
@@ -1170,7 +1174,7 @@ function InspectionsTab({ rows, loading, onOpen }: { rows: InspectionRow[]; load
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search inspection / locator…"
-            className="h-9 rounded-full pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
+            className="h-9 rounded-lg pl-9 pr-3 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
             style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)' }}
           />
         </div>
@@ -1184,6 +1188,16 @@ function InspectionsTab({ rows, loading, onOpen }: { rows: InspectionRow[]; load
             options={STATUS_ORDER.map((k) => ({ value: k, label: STATUS_LABELS[k] || k }))}
           />
         </div>
+        {onNew ? (
+          <button
+            className={`self-end sm:self-auto sm:ml-auto ${TOOLBAR_BTN_PRIMARY}`}
+            style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
+            onClick={onNew}
+          >
+            <Plus size={14} />
+            New Inspection
+          </button>
+        ) : null}
       </div>
 
       {loading ? (
@@ -2670,7 +2684,7 @@ function FindingsTab({ data, perms, busy, run }: { data: DetailPayload; perms: P
               <div className="flex items-center gap-1.5 shrink-0">
                 {perms.canEdit && f.status === 'OPEN' ? (
                   <button
-                    className="rounded px-2 py-0.5 text-[11px] border disabled:opacity-40"
+                    className="rounded-lg px-2 py-0.5 text-[11px] border disabled:opacity-40"
                     style={{ borderColor: 'var(--border)' }}
                     disabled={busy}
                     onClick={() =>
@@ -2799,7 +2813,7 @@ function ActionsTab({ data, perms, busy, run }: { data: DetailPayload; perms: Pe
                   {perms.canEdit && a.status !== 'DONE' ? (
                     <>
                       <button
-                        className="rounded px-2 py-0.5 text-[11px] border disabled:opacity-40"
+                        className="rounded-lg px-2 py-0.5 text-[11px] border disabled:opacity-40"
                         style={{ borderColor: 'var(--border)' }}
                         disabled={busy}
                         onClick={() =>
@@ -2816,7 +2830,7 @@ function ActionsTab({ data, perms, busy, run }: { data: DetailPayload; perms: Pe
                         In progress
                       </button>
                       <button
-                        className="rounded px-2 py-0.5 text-[11px] border disabled:opacity-40"
+                        className="rounded-lg px-2 py-0.5 text-[11px] border disabled:opacity-40"
                         style={{ borderColor: 'var(--border)' }}
                         disabled={busy}
                         onClick={() =>

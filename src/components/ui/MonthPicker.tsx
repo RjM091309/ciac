@@ -52,7 +52,7 @@ export function MonthPicker({
         onClose={() => setAnchor(null)}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         transformOrigin={{ vertical: 'top', horizontal: 'left' }}
-        slotProps={{ paper: { sx: { mt: 0.5, borderRadius: '12px', overflow: 'hidden' } } }}
+        slotProps={{ paper: { sx: { mt: 0.5, borderRadius: 'var(--radius-xl)', overflow: 'hidden' } } }}
       >
         <div className="w-60 p-3" style={{ backgroundColor: 'var(--surface)', color: 'var(--text)' }}>
           <div className="mb-2 flex items-center justify-between">

@@ -4,6 +4,7 @@ import { OfficerDashboard, type OfficerDashboardData } from './OfficerDashboard'
 import { ProponentDashboard, type ProponentDashboardData } from './ProponentDashboard';
 import { PERMISSIONS_REFRESH_EVENT } from '../../lib/permissionsRefresh';
 import { useLiveRefresh } from '../../lib/liveData';
+import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
 import { DashboardSkeleton } from '../ui/PortalSkeletons';
 
 type Navigate = (to: string, opts?: { replace?: boolean }) => void;
@@ -20,6 +21,7 @@ const POLL_INTERVAL_MS = 30_000;
 
 export function RoleDashboard({ navigate }: { navigate: Navigate }) {
   const [state, setState] = useState<DashboardState>({ status: 'loading' });
+  const { ready: accessReady } = useControlPanelAccess();
   const firstLoad = useRef(true);
   // Live: re-fetch the dashboard quietly (load() never shows a spinner after the first time).
   useLiveRefresh(() => load());
@@ -58,7 +60,9 @@ export function RoleDashboard({ navigate }: { navigate: Navigate }) {
     };
   }, [load]);
 
-  if (state.status === 'loading') {
+  // The locator dashboard also waits for its widget settings. Waiting here
+  // keeps it one skeleton instead of a second one starting over.
+  if (state.status === 'loading' || (state.status === 'proponent' && !accessReady)) {
     return <DashboardSkeleton />;
   }
 

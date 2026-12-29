@@ -1,8 +1,33 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+/* DESIGN SOURCE. The one place for the brand colors, corner radius and menu text
+   size; everything below and every screen builds on these. To change the look,
+   change it here. In components use the variables (var(--nav-active-bg),
+   var(--panel-shadow), rounded-lg, ...), never a hex color, a px radius or a
+   shadow of your own. */
+:root {
+  --brand-navy: #282974;
+  --brand-navy-dark: #1f205c;
+  --brand-orange: #ffa303;
+  --brand-steel: #305a79;
+  --brand-ink: #1a1c45;
+  --app-radius: 0.5rem;
+  /* Sidebar items, role tabs and dashboard tabs. */
+  --nav-text-size: 0.8125rem;
+}
+
 @theme {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  /* One corner radius for everything: --app-radius above. Every rounded-md ...
+     rounded-3xl class gives the same corner, so sizes can't drift apart again. Exceptions: `rounded` (4px) for tiny things like checkboxes, and
+     rounded-full for badges, chips, avatars, switches and round icon buttons. */
+  --radius-md: var(--app-radius);
+  --radius-lg: var(--app-radius);
+  --radius-xl: var(--app-radius);
+  --radius-2xl: var(--app-radius);
+  --radius-3xl: var(--app-radius);
   
   /* Provided CSS Variables mapped to Tailwind theme */
   --color-background: #09090b;
@@ -25,36 +50,83 @@
 }
 
 @layer base {
-  :root {
-    --neutralLight: #71717a;
-    --text-secondary: #4b5563;
+  /* Light theme. Neutrals are tinted toward the brand navy, not plain gray.
+     Header dropdowns (.brand-bar-panel) sit inside the navy bar, so they
+     take the same values again. */
+  :root,
+  :root:not(.dark) .brand-bar-panel {
+    --neutralLight: #62668a;
+    --text-secondary: #4a4e72;
     --surface: #ffffff;
-    --surface-hover: #f4f4f5;
-    --control-bg: #f4f4f5;
-    --control-bg-hover: #e4e4e7;
-    --text: #09090b;
-    --text-muted: #71717a;
-    --border: #e4e4e7;
-    /* Visible hairline on the off-white page (#f4f4f5). Was #f4f4f5 = invisible. */
-    --border-subtle: #e5e5e8;
-    --input-border: #d4d4d8;
+    --surface-hover: #eceef8;
+    --control-bg: #f5f6f9;
+    --control-bg-hover: #e2e5f3;
+    --text: var(--brand-ink);
+    --text-muted: #62668a;
+    --border: #dcdfee;
+    --border-subtle: #e2e5f1;
+    --input-border: #c9cde2;
     --input-bg: #ffffff;
-    --selected-bg: #e5e5ff40;
+    --selected-bg: color-mix(in srgb, var(--brand-navy) 7%, transparent);
     /* Chart tooltip surface: same as --surface/--border in light mode (unchanged). */
     --tooltip-bg: var(--surface);
     --tooltip-border: var(--border);
-    --background: #f4f4f5;
-    --foreground: #09090b;
-    --primaryColor: #18181b;
-    --primaryColorHover: #27272a;
+    /* Near-neutral on purpose: a bluer page plus the navy bars looks lavender. */
+    --background: #f5f6f8;
+    --foreground: var(--brand-ink);
+    /* CIAC brand (ciac.gov.ph): navy header, orange accent.
+       Light theme only; .dark below keeps its neutral palette. */
+    --primaryColor: var(--brand-navy);
+    --primaryColorHover: var(--brand-navy-dark);
     --errorColor: #b91c1c;
     --errorColorHover: #ef4444;
     --trend-growth: #16a34a;
     --trend-drop: #ea580c;
-    --greeting-gradient: linear-gradient(135deg, #e5e7eb80 0%, #d4d4d866 50%, #e5e7eb4d 100%);
-    --nav-active-bg: #18181b;
+    --greeting-gradient: linear-gradient(135deg, #dfe3f380 0%, #cfd4ea66 50%, #dfe3f34d 100%);
+    --nav-active-bg: var(--brand-navy);
     --nav-active-text: #ffffff;
-    --badge-bg: #18181b;
+    /* Sidebar's active item: solid navy, same as the active tabs. The open
+       group's current sub-item has no fill, so it needs its own navy text. */
+    --side-active-bg: var(--brand-navy);
+    --side-active-text: #ffffff;
+    --side-sub-active-text: var(--brand-navy);
+    /* Orange accent: bar under the active bottom-nav tab. Not for status: too
+       close to warning amber. */
+    --nav-active-mark: var(--brand-orange);
+    --signin-accent: var(--brand-orange);
+    /* Page title, dashboard icon tiles, hero card glow, role tabs strip. */
+    --heading: var(--brand-navy);
+    --icon-accent: var(--brand-navy);
+    --icon-tile-bg: color-mix(in srgb, var(--brand-navy) 8%, transparent);
+    --hero-glow: #7c8cff59;
+    --tabs-bg: var(--surface);
+    /* Panels have no outline in light: a soft shadow separates them. */
+    --card-shadow: 0 1px 2px color-mix(in srgb, var(--brand-navy) 5%, transparent), 0 6px 18px -10px color-mix(in srgb, var(--brand-navy) 18%, transparent);
+    --panel-shadow: 0 1px 3px color-mix(in srgb, var(--brand-navy) 7%, transparent), 0 8px 22px -10px color-mix(in srgb, var(--brand-navy) 20%, transparent);
+    /* Row of an unread notification. */
+    --unread-bg: color-mix(in srgb, var(--brand-navy) 4%, transparent);
+    /* Header dropdowns: notifications, account menu. */
+    --popover-bg: #ffffff;
+    --popover-border: transparent;
+    --popover-shadow: 0 2px 6px color-mix(in srgb, var(--brand-navy) 10%, transparent), 0 16px 40px -8px color-mix(in srgb, var(--brand-navy) 38%, transparent);
+    /* Disabled solid buttons and table header rows (rules further down). */
+    --disabled-bg: #e1e3e9;
+    --disabled-text: #7c8092;
+    --table-head-bg: #eceff9;
+    --table-head-text: var(--brand-navy);
+    --scroll-thumb: #b4b9d6;
+    --scroll-thumb-hover: #8f95bd;
+    /* Dashboard rings and their icons: navy, steel blue, orange (site colors). */
+    --ring-track: #dde1f0;
+    --ring-1: var(--brand-navy);
+    --ring-2: #2f7ea6;
+    --ring-3: var(--brand-orange);
+    --cat-1: var(--brand-navy);
+    --cat-2: var(--ring-2);
+    --cat-3: #e08600;
+    --chip-up: #047857;
+    --chip-down: #c2410c;
+    --badge-bg: var(--brand-navy);
     
     /* Alerts */
     --alert-success-bg: #22c55e2e;
@@ -168,6 +240,37 @@
     --trend-drop: #fb923c;
     --nav-active-bg: var(--surface-hover);
     --nav-active-text: var(--text);
+    --side-active-bg: var(--nav-active-bg);
+    --side-active-text: var(--nav-active-text);
+    --side-sub-active-text: var(--nav-active-text);
+    --heading: var(--text);
+    --icon-accent: var(--text);
+    --icon-tile-bg: var(--control-bg);
+    --tabs-bg: color-mix(in oklab, var(--control-bg) 82%, transparent);
+    --card-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --panel-shadow: 0 8px 20px rgb(0 0 0 / 0.18), 0 0 0 1px color-mix(in oklab, var(--border-subtle) 70%, transparent);
+    --unread-bg: rgb(255 255 255 / 0.05);
+    --popover-bg: #0f1115;
+    --popover-border: var(--border-subtle);
+    --popover-shadow: 0 12px 34px rgb(0 0 0 / 0.24);
+    --signin-accent: #f7931e;
+    --disabled-bg: var(--control-bg);
+    --disabled-text: var(--text-muted);
+    --table-head-bg: transparent;
+    --table-head-text: var(--text-muted);
+    --scroll-thumb: #27272a;
+    --scroll-thumb-hover: #3f3f46;
+    --ring-track: rgb(30 41 59 / 0.3);
+    --ring-1: #3b82f6;
+    --ring-2: #22c55e;
+    --ring-3: #f59e0b;
+    --cat-1: var(--color-blue-400);
+    --cat-2: var(--color-emerald-400);
+    --cat-3: var(--color-amber-400);
+    --chip-up: var(--color-emerald-400);
+    --chip-down: var(--color-orange-400);
+    --hero-glow: color-mix(in oklab, var(--color-blue-600) 30%, transparent);
+    --nav-active-mark: var(--nav-active-bg);
     --badge-bg: color-mix(in oklab, var(--control-bg) 86%, transparent);
   }
 
@@ -197,9 +300,9 @@
 .locator-canvas {
   background-color: #ffffff;
   background-image:
-    radial-gradient(circle, rgb(15 23 42 / 0.06) 0 58px, transparent 59px),
-    radial-gradient(circle, rgb(15 23 42 / 0.05) 0 34px, transparent 35px),
-    radial-gradient(circle, rgb(15 23 42 / 0.04) 0 20px, transparent 21px);
+    radial-gradient(circle, color-mix(in srgb, var(--brand-navy) 6%, transparent) 0 58px, transparent 59px),
+    radial-gradient(circle, color-mix(in srgb, var(--brand-navy) 5%, transparent) 0 34px, transparent 35px),
+    radial-gradient(circle, color-mix(in srgb, var(--brand-navy) 4%, transparent) 0 20px, transparent 21px);
   background-repeat: no-repeat;
   background-size: 118px 118px, 70px 70px, 42px 42px;
   background-position: right 36px top 20px, right 172px top 64px, right 96px top 150px;
@@ -210,6 +313,10 @@
 }
 .dark .locator-backing {
   background-color: var(--background);
+}
+/* White panels on this white page need a firmer shadow to show their edge. */
+:root:not(.dark) .locator-canvas {
+  --panel-shadow: 0 1px 4px color-mix(in srgb, var(--brand-navy) 15%, transparent), 0 10px 24px -8px color-mix(in srgb, var(--brand-navy) 28%, transparent);
 }
 .dark .locator-canvas {
   background-color: var(--background);
@@ -310,11 +417,92 @@
   }
 }
 
+/* App header, light theme only: navy bar like ciac.gov.ph. The variables are
+   re-scoped so everything inside turns light on navy; panels that drop out of
+   the bar (.brand-bar-panel) get the normal light values back. */
+:root:not(.dark) .brand-bar,
+:root:not(.dark) .brand-hero {
+  --surface: var(--brand-navy);
+  --surface-hover: color-mix(in srgb, #ffffff 17%, var(--brand-navy));
+  --control-bg: color-mix(in srgb, #ffffff 10%, var(--brand-navy));
+  --text: #ffffff;
+  --foreground: #ffffff;
+  --text-muted: color-mix(in srgb, #ffffff 80%, var(--brand-navy));
+  --text-secondary: color-mix(in srgb, #ffffff 80%, var(--brand-navy));
+  --border: color-mix(in srgb, #ffffff 48%, var(--brand-navy));
+  --border-subtle: color-mix(in srgb, #ffffff 21%, var(--brand-navy));
+  background-color: var(--brand-navy) !important;
+}
+:root:not(.dark) .brand-bar-panel {
+  color: var(--text);
+}
+
+/* Dashboard hero card, light theme only: navy to the site's steel blue, with
+   thin arcs like the sign-in panel's. A button inside turns orange, like the
+   buttons on ciac.gov.ph's banner. */
+:root:not(.dark) .brand-hero {
+  --heading: #ffffff;
+  --icon-accent: var(--brand-orange);
+  --nav-active-bg: var(--brand-orange);
+  --nav-active-text: var(--brand-ink);
+  background-color: var(--brand-navy) !important;
+  background-image:
+    radial-gradient(circle at 100% 130%, transparent 0 299px, #ffffff1c 300px 301px, transparent 302px),
+    radial-gradient(circle at 100% 130%, transparent 0 379px, #ffffff14 380px 381px, transparent 382px),
+    linear-gradient(105deg, var(--brand-navy) 0%, color-mix(in srgb, var(--brand-steel) 30%, var(--brand-navy)) 60%, var(--brand-steel) 100%);
+}
+
+/* Filled boxes, light theme only: the gray fill already shows the shape, so no
+   border on top of it. Inputs, buttons and white boxes keep theirs. */
+:root:not(.dark)
+  .border:is(
+    [style*='background-color: var(--control-bg)'],
+    [style*='background-color: var(--icon-tile-bg)'],
+    [style*='background-color: color-mix(in oklab, var(--control-bg)']
+  ):not(button, input, select, textarea) {
+  border-color: transparent !important;
+}
+
+/* Disabled solid buttons, light theme only: flat gray. Fading the navy (the
+   buttons' own disabled:opacity-*) gave a lavender that still looked clickable.
+   Not for switches, toggles or the current page number, where the navy says
+   "this one is on". */
+:root:not(.dark)
+  button:disabled:is(
+    [style*='background-color: var(--nav-active-bg)'],
+    [style*='background-color: rgb(220, 38, 38)'],
+    [style*='background-color: rgb(16, 185, 129)']
+  ):not([role], [aria-pressed], [aria-current]) {
+  background-color: var(--disabled-bg) !important;
+  color: var(--disabled-text) !important;
+  box-shadow: none !important;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Button inside a pop-up toast ("View"), light theme only: navy, not black. */
+:root:not(.dark) [data-sonner-toast][data-styled='true'] [data-button] {
+  background: var(--nav-active-bg);
+  color: var(--nav-active-text);
+}
+
+/* Table header row, light theme only: a tinted band with navy labels. */
+:root:not(.dark) thead th {
+  background-color: var(--table-head-bg);
+  color: var(--table-head-text);
+}
+:root:not(.dark) thead th:first-child {
+  border-top-left-radius: var(--radius-lg);
+}
+:root:not(.dark) thead th:last-child {
+  border-top-right-radius: var(--radius-lg);
+}
+
 .glass-card {
   background-color: #161616;
   border: 0.5px solid var(--border);
-  border-radius: 1rem;
-  box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--card-shadow);
   /* No border-color transition: pages often render a loading <div> and then
      this card in the same spot, so React reuses the element and just swaps
      its class — the global `*` transition would then fade the border in from
@@ -401,7 +589,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   color: rgb(161 161 170);
   transition-property: all;
   transition-duration: 200ms;
@@ -415,7 +603,7 @@
 .control-btn {
   background-color: var(--control-bg);
   border: 1px solid var(--border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-xl);
   transition-property: all;
   transition-duration: 150ms;
 }
@@ -423,15 +611,22 @@
 .input-field {
   background-color: var(--input-bg);
   border: 1px solid var(--input-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-xl);
   transition-property: all;
   transition-duration: 150ms;
+}
+/* Light theme only: without this the browser draws its own black focus outline.
+   --nav-active-bg is white on the navy sign-in panel, navy elsewhere. */
+:root:not(.dark) .input-field:focus {
+  outline: none;
+  border-color: var(--nav-active-bg);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--nav-active-bg) 18%, transparent);
 }
 
 /* Same 1px border + hover/focus as AppSelect (no ring), for plain inputs beside selects */
 .app-form-control {
   width: 100%;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-lg);
   border: 1px solid var(--input-border);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
@@ -473,7 +668,7 @@ textarea.app-form-control {
   .app-input {
     width: 100%;
     border: 1px solid var(--input-border);
-    border-radius: 0.5rem;
+    border-radius: var(--radius-lg);
     padding: 0.55rem 1rem;
     font-size: 0.75rem;
     line-height: 1rem;
@@ -521,9 +716,14 @@ select.input-field:-webkit-autofill:focus {
   writing-mode: vertical-rl;
 }
 
+/* Header search on phones: the overlay opens from the icon side (right to left). */
+@keyframes search-reveal {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0); }
+}
+
 /* --- Premium mobile/tablet --- */
 @supports (padding: env(safe-area-inset-top)) {
-  .safe-top { padding-top: env(safe-area-inset-top); }
   .safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
   .safe-left { padding-left: env(safe-area-inset-left); }
   .safe-right { padding-right: env(safe-area-inset-right); }
@@ -566,12 +766,12 @@ select.input-field:-webkit-autofill:focus {
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: var(--scroll-thumb);
   border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: var(--scroll-thumb-hover);
 }
 
 /*
@@ -735,7 +935,7 @@ select.input-field:-webkit-autofill:focus {
 .pac-container {
   margin-top: 6px !important;
   border: 1px solid var(--border-subtle) !important;
-  border-radius: 0.75rem !important;
+  border-radius: var(--radius-xl) !important;
   box-shadow: none !important;
   background-color: var(--surface) !important;
   font-family: var(--font-sans, inherit) !important;
@@ -745,7 +945,7 @@ select.input-field:-webkit-autofill:focus {
 
 .pac-item {
   border: none !important;
-  border-radius: 0.5rem !important;
+  border-radius: var(--radius-lg) !important;
   padding: 8px 10px !important;
   font-size: 12px !important;
   line-height: 1.4 !important;
@@ -860,7 +1060,7 @@ input[type='week']:not(:disabled)::-webkit-calendar-picker-indicator {
 .folders {
   background: var(--control-bg);
   padding: 10px 10px 0;
-  border-radius: 0.75rem 0.75rem 0 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
 }
 .tabs {
   display: flex;
@@ -871,8 +1071,8 @@ input[type='week']:not(:disabled)::-webkit-calendar-picker-indicator {
   padding: 0 20px;
   background: var(--control-bg);
   color: var(--text-muted);
-  border-top-left-radius: 16px;
-  border-top-right-radius: 16px;
+  border-top-left-radius: var(--radius-lg);
+  border-top-right-radius: var(--radius-lg);
   position: relative;
   margin-right: 17.5px;
   cursor: pointer;
@@ -905,7 +1105,7 @@ input[type='week']:not(:disabled)::-webkit-calendar-picker-indicator {
 }
 .contents {
   background: var(--surface);
-  border-radius: 0 0.75rem 0.75rem 0.75rem;
+  border-radius: 0 var(--radius-xl) var(--radius-xl) var(--radius-xl);
 }
 .content {
   padding: 1rem;
@@ -952,6 +1152,7 @@ input[type='week']:not(:disabled)::-webkit-calendar-picker-indicator {
 }
 .logo-loader .ll-dots span:nth-child(2) { animation-delay: 0.15s; }
 .logo-loader .ll-dots span:nth-child(3) { animation-delay: 0.3s; }
+.logo-loader .ll-logo { filter: url(#ll-tint); }
 .dark .logo-loader .ll-logo { filter: invert(1); }
 /* Reduced motion: the finished logo, no build-up. */
 .logo-loader-static .ll-draw,
@@ -993,6 +1194,25 @@ fieldset:disabled .app-select__indicators {
 }
 .tab-strip-scroll::-webkit-scrollbar {
   display: none;
+}
+
+/* Loading skeletons stay hidden for the first 400ms, so they only show when a
+   load is actually slow. `.skeleton` is a gray block; `.skeleton-frame` is the
+   card/table around the blocks, hidden for the same time. */
+.skeleton {
+  animation:
+    skeleton-reveal 1ms linear 400ms backwards,
+    skeleton-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 400ms infinite;
+}
+.skeleton-frame {
+  animation: skeleton-reveal 1ms linear 400ms backwards;
+}
+@keyframes skeleton-reveal {
+  from { visibility: hidden; }
+  to { visibility: visible; }
+}
+@keyframes skeleton-pulse {
+  50% { opacity: 0.5; }
 }
 
 /* A required field left empty (New Application form): red outline on whatever

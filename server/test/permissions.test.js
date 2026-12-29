@@ -25,7 +25,8 @@ function world() {
     [ROLES.proponent]: { "me:applications": 1, "assessment:queue": 1 }, // a stray staff row
     [ROLES.bdo]: { "assessment:queue": 1, "applications:proponent-intake": 1, "settings:users": 1 },
     [ROLES["account officer"]]: { "applications:renewals": 1, "approval:queue": 1, "compliance:permits": 0 },
-    [ROLES.viewer]: { "reports:analytics": 1 },
+    // Old rows for admin-only pages: must never count.
+    [ROLES.viewer]: { "reports:analytics": 1, "settings:control-panel": 1, "settings:audit-log": 1, "settings:portal": 1 },
   };
   crud = {
     [ROLES.proponent]: { "assessment:queue": { add: 1, edit: 1, delete: 1 } },
@@ -129,6 +130,16 @@ test("requireMenuAccess: view follows the sidebar row", async () => {
 test("requireMenuAccess: no saved row → denied (fail closed)", async () => {
   assert.equal(await run(requireMenuAccess("settings:audit-log", "view"), viewer), 403);
   assert.equal(await run(requireMenuAccess("reports:analytics", "edit"), viewer), 403);
+});
+
+test("admin-only menus are never a role's, even with a saved row", async () => {
+  for (const key of ["settings:control-panel", "settings:audit-log", "settings:portal"]) {
+    assert.equal(await run(requireMenuAccess(key, "view"), viewer), 403, key);
+    assert.equal(await run(requireMenuAccess(key, "view"), admin), "next", key);
+  }
+  const ControlPanelPermission = require("../models/ControlPanelPermission");
+  const keys = (await ControlPanelPermission.getSidebarPermissions(ROLES.viewer)).map((r) => r.menu_key);
+  assert.deepEqual(keys, ["reports:analytics"]);
 });
 
 test("requireMenuAccess: add/edit/delete follow the CRUD flags", async () => {

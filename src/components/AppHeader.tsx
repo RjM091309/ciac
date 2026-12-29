@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Bell,
+  Check,
   ChevronRight,
   ClipboardList,
   FileCheck,
@@ -16,6 +18,7 @@ import {
   UserRound,
   X,
   Zap,
+  type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChangePasswordModal } from './ChangePasswordModal';
@@ -61,89 +64,29 @@ type SearchResult = {
   target_path: string;
 };
 
-function getNotificationTypeMeta(item: NotificationItem) {
+/** Icon per kind of notification, tinted with the shared tone colors. */
+function getNotificationTypeMeta(item: NotificationItem): { Icon: LucideIcon; tone: string } {
   switch (item.category) {
     case 'requirement':
-      return {
-        Icon: ClipboardList,
-        label: getNotificationCategoryLabel(item.eventType || item.category),
-        color: '#f59e0b',
-        iconBg: 'rgba(245,158,11,0.16)',
-        chipBg: 'rgba(245,158,11,0.12)',
-        border: 'rgba(245,158,11,0.24)',
-        unreadBg: 'rgba(245,158,11,0.08)',
-      };
+      return { Icon: ClipboardList, tone: 'var(--tone-amber)' };
     case 'document':
-      return {
-        Icon: FileText,
-        label: getNotificationCategoryLabel(item.eventType || item.category),
-        color: '#06b6d4',
-        iconBg: 'rgba(6,182,212,0.16)',
-        chipBg: 'rgba(6,182,212,0.12)',
-        border: 'rgba(6,182,212,0.24)',
-        unreadBg: 'rgba(6,182,212,0.08)',
-      };
+      return { Icon: FileText, tone: 'var(--tone-blue)' };
     case 'inspection':
-      return {
-        Icon: Search,
-        label: getNotificationCategoryLabel(item.eventType || item.category),
-        color: '#8b5cf6',
-        iconBg: 'rgba(139,92,246,0.16)',
-        chipBg: 'rgba(139,92,246,0.12)',
-        border: 'rgba(139,92,246,0.24)',
-        unreadBg: 'rgba(139,92,246,0.08)',
-      };
+      return { Icon: Search, tone: 'var(--tone-violet)' };
     case 'compliance':
-      return {
-        Icon: ShieldCheck,
-        label: getNotificationCategoryLabel(item.eventType || item.category),
-        color: '#10b981',
-        iconBg: 'rgba(16,185,129,0.16)',
-        chipBg: 'rgba(16,185,129,0.12)',
-        border: 'rgba(16,185,129,0.24)',
-        unreadBg: 'rgba(16,185,129,0.08)',
-      };
+      return { Icon: ShieldCheck, tone: 'var(--tone-green)' };
     case 'assessment':
-      return {
-        Icon: FileCheck,
-        label: getNotificationCategoryLabel(item.eventType || item.category),
-        color: '#f97316',
-        iconBg: 'rgba(249,115,22,0.16)',
-        chipBg: 'rgba(249,115,22,0.12)',
-        border: 'rgba(249,115,22,0.24)',
-        unreadBg: 'rgba(249,115,22,0.08)',
-      };
+      return { Icon: FileCheck, tone: 'var(--tone-amber)' };
     case 'approval':
-      return {
-        Icon: FileCheck,
-        label: getNotificationCategoryLabel(item.eventType || item.category),
-        color: '#0ea5e9',
-        iconBg: 'rgba(14,165,233,0.16)',
-        chipBg: 'rgba(14,165,233,0.12)',
-        border: 'rgba(14,165,233,0.24)',
-        unreadBg: 'rgba(14,165,233,0.08)',
-      };
+      return { Icon: FileCheck, tone: 'var(--tone-blue)' };
     case 'contract':
-      return {
-        Icon: FileSignature,
-        label: getNotificationCategoryLabel(item.eventType || item.category),
-        color: '#e11d48',
-        iconBg: 'rgba(225,29,72,0.16)',
-        chipBg: 'rgba(225,29,72,0.12)',
-        border: 'rgba(225,29,72,0.24)',
-        unreadBg: 'rgba(225,29,72,0.08)',
-      };
+      return { Icon: FileSignature, tone: 'var(--icon-accent)' };
+    // Red is for something that actually needs fixing.
+    case 'system':
+      return { Icon: AlertTriangle, tone: 'var(--tone-red)' };
     case 'application_status':
     default:
-      return {
-        Icon: Zap,
-        label: getNotificationCategoryLabel(item.eventType || item.category),
-        color: '#6366f1',
-        iconBg: 'rgba(99,102,241,0.16)',
-        chipBg: 'rgba(99,102,241,0.12)',
-        border: 'rgba(99,102,241,0.24)',
-        unreadBg: 'rgba(99,102,241,0.08)',
-      };
+      return { Icon: Zap, tone: 'var(--icon-accent)' };
   }
 }
 
@@ -169,7 +112,7 @@ export function AppHeader({
   onOpenProfile?: () => void;
 }) {
   const site = useSiteSettings();
-  const headerLogo = resolveLogo(site.assets.header_logo, theme === 'dark');
+  const headerLogo = resolveLogo(site.assets.header_logo, true);
   const [currentUser, setCurrentUser] = useState<{ username: string; role: string } | null>(null);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [notificationOpen, setNotificationOpen] = useState(false);
@@ -223,7 +166,7 @@ export function AppHeader({
   const [searchResults, setSearchResults] = useState<SearchResult[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [searchExpanded, setSearchExpanded] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const userMenuWrapRef = useRef<HTMLDivElement | null>(null);
@@ -460,7 +403,7 @@ export function AppHeader({
       }
       if (searchWrapRef.current && !searchWrapRef.current.contains(event.target as Node)) {
         setSearchOpen(false);
-        setMobileSearchOpen(false);
+        setSearchExpanded(false);
       }
     }
     function onEsc(event: KeyboardEvent) {
@@ -468,7 +411,7 @@ export function AppHeader({
         setNotificationOpen(false);
         setUserMenuOpen(false);
         setSearchOpen(false);
-        setMobileSearchOpen(false);
+        setSearchExpanded(false);
       }
     }
     document.addEventListener('mousedown', onDocumentClick);
@@ -479,13 +422,15 @@ export function AppHeader({
     };
   }, []);
 
-  // Ctrl/Cmd+K focuses the search box from anywhere, matching the shortcut
-  // hint already shown inside it.
+  // Ctrl/Cmd+K expands and focuses the search box from anywhere, matching the
+  // shortcut hint shown inside it.
   useEffect(() => {
     if (userRole === 'proponent') return;
     function onKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
+        setSearchExpanded(true);
+        // Already expanded: the effect below won't re-run, so focus here too.
         searchInputRef.current?.focus();
       }
     }
@@ -516,16 +461,17 @@ export function AppHeader({
     return () => window.clearTimeout(handle);
   }, [searchQuery, userRole]);
 
-  function closeMobileSearch() {
-    setMobileSearchOpen(false);
+  function collapseSearch() {
+    setSearchExpanded(false);
     setSearchOpen(false);
   }
 
-  // Focus the input as soon as the mobile overlay opens, so a tap on the
-  // search icon goes straight to typing.
+  // Focus the input as soon as the search expands, so a click on the icon goes
+  // straight to typing; drop focus on collapse so keys don't land in a hidden box.
   useEffect(() => {
-    if (mobileSearchOpen) searchInputRef.current?.focus();
-  }, [mobileSearchOpen]);
+    if (searchExpanded) searchInputRef.current?.focus();
+    else searchInputRef.current?.blur();
+  }, [searchExpanded]);
 
   function goToSearchResult(result: SearchResult) {
     const query =
@@ -533,7 +479,7 @@ export function AppHeader({
         ? `proponentId=${result.proponent_id}`
         : `applicationId=${result.id}`;
     navigate(`${result.target_path}?${query}`);
-    setMobileSearchOpen(false);
+    setSearchExpanded(false);
     setSearchOpen(false);
     setSearchQuery('');
     setSearchResults([]);
@@ -616,13 +562,12 @@ export function AppHeader({
   }
 
   return (
-    <header className="relative z-40 shrink-0 px-2 sm:px-3 md:px-4 pt-2 sm:pt-2.5 md:pt-3 mb-2 safe-top">
+    <header className="relative z-40 shrink-0 px-2 sm:px-3 md:px-4 pt-[max(0.5rem,env(safe-area-inset-top))] sm:pt-[max(0.625rem,env(safe-area-inset-top))] md:pt-[max(0.75rem,env(safe-area-inset-top))] mb-2">
       <div
-        className="relative min-h-11 sm:min-h-12 md:min-h-14 rounded-2xl backdrop-blur-xl px-2.5 sm:px-3 md:px-5 flex items-center justify-between gap-1.5 sm:gap-2 md:gap-3 flex-nowrap"
+        className="brand-bar relative min-h-11 sm:min-h-12 md:min-h-14 rounded-2xl backdrop-blur-xl px-2.5 sm:px-3 md:px-5 flex items-center justify-between gap-1.5 sm:gap-2 md:gap-3 flex-nowrap"
         style={{
           backgroundColor: 'color-mix(in oklab, var(--surface) 65%, transparent)',
-          boxShadow:
-            '0 10px 24px rgba(0,0,0,0.12), 0 0 0 1px color-mix(in oklab, var(--border-subtle) 65%, transparent)',
+          boxShadow: 'var(--panel-shadow)',
         }}
       >
         {/* Left: hamburger + logo */}
@@ -632,7 +577,7 @@ export function AppHeader({
               src={headerLogo.src}
               alt={site.branding.org_short_name}
               className="h-7 w-auto max-w-[5.5rem] sm:max-w-[8rem] object-contain shrink-0 select-none"
-              // Built-in artwork is black-only and flipped on the dark theme;
+              // The bar is dark in both themes (navy / black), so always the dark-background logo;
               // uploads follow Portal Settings' "Invert in dark mode" (resolveLogo).
               style={headerLogo.invert ? { filter: 'invert(1)' } : undefined}
               draggable={false}
@@ -649,7 +594,7 @@ export function AppHeader({
             <button
               type="button"
               aria-label="Search"
-              onClick={() => setMobileSearchOpen(true)}
+              onClick={() => setSearchExpanded(true)}
               className="sm:hidden h-9 w-9 inline-flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text)] transition-colors shrink-0 cursor-pointer"
               style={{
                 backgroundColor: 'color-mix(in oklab, var(--control-bg) 88%, transparent)',
@@ -663,18 +608,27 @@ export function AppHeader({
             <div
               ref={searchWrapRef}
               // Mobile (< sm): hidden until the search icon is tapped, then
-              // overlays the whole header bar. sm+: the usual inline box.
+              // overlays the whole header bar. sm+: a round icon that widens
+              // into the search box when clicked (or Ctrl+K).
+              onBlur={(e) => {
+                // Tabbing out collapses it; a null target is a click or window switch.
+                if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) collapseSearch();
+              }}
               className={cn(
-                mobileSearchOpen
-                  ? 'absolute inset-0 z-10 flex items-center gap-2 px-2.5 rounded-2xl bg-[var(--surface)]'
+                searchExpanded
+                  ? 'absolute inset-0 z-10 flex items-center gap-2 px-2.5 rounded-2xl bg-[var(--surface)] max-sm:animate-[search-reveal_250ms_ease-out] motion-reduce:animate-none'
                   : 'hidden',
-                'sm:relative sm:inset-auto sm:z-auto sm:block sm:px-0 sm:rounded-none sm:bg-transparent sm:w-36 md:w-44 lg:w-64 xl:w-72 sm:max-w-[170px] lg:max-w-none',
+                'sm:relative sm:inset-auto sm:z-auto sm:block sm:px-0 sm:rounded-none sm:bg-transparent sm:shrink-0 sm:transition-[width] sm:duration-300 sm:ease-out motion-reduce:transition-none',
+                searchExpanded ? 'sm:w-36 md:w-44 lg:w-64 xl:w-72' : 'sm:w-9',
               )}
             >
-              <div className="relative group flex-1 min-w-0">
+              <div
+                className="relative group flex-1 min-w-0 h-9 rounded-full overflow-hidden"
+                style={{ backgroundColor: 'color-mix(in oklab, var(--control-bg) 88%, transparent)' }}
+              >
               <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--text)] transition-colors pointer-events-none"
-                size={14}
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] group-focus-within:text-[var(--text)] transition-colors pointer-events-none"
+                size={16}
               />
               <input
                 ref={searchInputRef}
@@ -686,13 +640,18 @@ export function AppHeader({
                   setSearchOpen(true);
                 }}
                 onFocus={() => setSearchOpen(true)}
-                className="h-9 rounded-full pl-9 pr-10 lg:pr-16 text-xs w-full focus:outline-none focus:ring-1 focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-all"
-                style={{
-                  backgroundColor: 'color-mix(in oklab, var(--control-bg) 70%, transparent)',
-                }}
+                tabIndex={searchExpanded ? undefined : -1}
+                aria-hidden={!searchExpanded}
+                className={cn(
+                  'h-9 rounded-full pl-9 pr-4 lg:pr-16 text-xs w-full bg-transparent focus:outline-none focus:ring-1 focus:ring-inset focus:ring-[var(--border)] text-[var(--text)] placeholder:text-[var(--text-muted)] transition-opacity duration-200',
+                  !searchExpanded && 'opacity-0 pointer-events-none',
+                )}
               />
               <div
-                className="absolute right-2 top-1/2 -translate-y-1/2 hidden lg:flex items-center gap-1 px-2 py-1 rounded-full"
+                className={cn(
+                  'absolute right-2 top-1/2 -translate-y-1/2 hidden lg:flex items-center gap-1 px-2 py-1 rounded-full transition-opacity duration-200',
+                  !searchExpanded && 'opacity-0',
+                )}
                 style={{
                   backgroundColor: 'color-mix(in oklab, var(--surface-hover) 80%, transparent)',
                 }}
@@ -702,12 +661,22 @@ export function AppHeader({
                 </span>
                 <span className="text-[9px] text-[var(--text-muted)] font-bold">K</span>
               </div>
+              {!searchExpanded && (
+                <button
+                  type="button"
+                  aria-label="Search"
+                  aria-expanded={false}
+                  title="Search (Ctrl K)"
+                  onClick={() => setSearchExpanded(true)}
+                  className="absolute inset-0 rounded-full cursor-pointer"
+                />
+              )}
               </div>
 
               <button
                 type="button"
                 aria-label="Close search"
-                onClick={closeMobileSearch}
+                onClick={collapseSearch}
                 className="sm:hidden h-9 w-9 inline-flex items-center justify-center rounded-full text-[var(--text-muted)] hover:text-[var(--text)] transition-colors shrink-0 cursor-pointer"
               >
                 <X size={16} />
@@ -715,7 +684,7 @@ export function AppHeader({
 
               {searchOpen && searchQuery.trim().length >= 2 ? (
                 <div
-                  className="absolute left-0 right-0 top-full mt-1.5 rounded-xl border shadow-lg z-50 max-h-80 overflow-y-auto overflow-x-hidden custom-scrollbar"
+                  className="brand-bar-panel absolute left-0 right-0 top-full mt-1.5 rounded-xl border shadow-lg z-50 max-h-80 overflow-y-auto overflow-x-hidden custom-scrollbar"
                   style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border-subtle)' }}
                 >
                   {searchLoading ? (
@@ -780,176 +749,173 @@ export function AppHeader({
 
             {notificationOpen && (
               <div
-                className="absolute right-0 mt-2 w-[min(94vw,28rem)] rounded-2xl border z-[120] overflow-hidden"
+                className="brand-bar-panel absolute right-0 mt-2 w-[min(94vw,27rem)] rounded-2xl border z-[120] overflow-hidden"
                 style={{
-                  backgroundColor: theme === 'dark' ? '#0f1115' : '#ffffff',
-                  borderColor: 'var(--border-subtle)',
-                  boxShadow: '0 12px 34px rgba(0,0,0,0.24)',
-                  backdropFilter: 'none',
-                  opacity: 1,
+                  backgroundColor: 'var(--popover-bg)',
+                  borderColor: 'var(--popover-border)',
+                  boxShadow: 'var(--popover-shadow)',
                 }}
               >
+                <div className="flex items-center justify-between gap-3 px-4 pt-3.5 pb-2.5">
+                  <span className="text-sm font-bold" style={{ color: 'var(--heading)' }}>
+                    Notifications
+                  </span>
+                  <button
+                    type="button"
+                    onClick={markAllAsRead}
+                    disabled={unreadCount === 0}
+                    className="text-xs font-semibold text-[var(--icon-accent)] hover:underline disabled:opacity-40 disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    Mark all as read
+                  </button>
+                </div>
+                <div className="px-4 pb-3">
+                  <div className="flex gap-1 rounded-lg p-1" style={{ backgroundColor: 'var(--control-bg)' }}>
+                    {([
+                      { id: 'all', label: 'All', count: notificationCounts.all },
+                      { id: 'unread', label: 'Unread', count: notificationCounts.unread },
+                      { id: 'read', label: 'Read', count: notificationCounts.read },
+                    ] as const).map((tab) => {
+                      const isActive = notificationFilter === tab.id;
+                      return (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => setNotificationFilter(tab.id)}
+                          className="flex-1 rounded-lg px-2 py-2 sm:py-1.5 text-xs font-semibold cursor-pointer transition-colors"
+                          style={
+                            isActive
+                              ? { backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }
+                              : { color: 'var(--text-muted)' }
+                          }
+                        >
+                          {tab.label} ({tab.count})
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
                 <div
-                  className="flex items-center justify-between px-4 py-3 border-b"
+                  className="max-h-[min(65vh,30rem)] overflow-y-auto border-t custom-scrollbar"
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
-                  <span className="text-sm font-bold text-[var(--text)]">Notifications</span>
-                </div>
-                <div
-                  className="grid grid-cols-3 gap-1 px-2 py-2 border-b"
-                  style={{ borderColor: 'var(--border-subtle)' }}
-                >
-                  {([
-                    { id: 'all', label: 'All', count: notificationCounts.all },
-                    { id: 'unread', label: 'Unread', count: notificationCounts.unread },
-                    { id: 'read', label: 'Read', count: notificationCounts.read },
-                  ] as const).map((tab) => {
-                    const isActive = notificationFilter === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        onClick={() => setNotificationFilter(tab.id)}
-                        className="rounded-full px-2.5 py-2 text-xs font-semibold cursor-pointer transition-colors"
-                        style={{
-                          backgroundColor: isActive
-                            ? 'var(--nav-active-bg)'
-                            : 'color-mix(in oklab, var(--control-bg) 82%, transparent)',
-                          color: isActive ? 'var(--nav-active-text)' : 'var(--text-muted)',
-                        }}
-                      >
-                        {tab.label} ({tab.count})
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="max-h-[min(70vh,32rem)] overflow-y-auto p-2 custom-scrollbar">
                   {displayedNotifications.length === 0 ? (
-                    <div className="px-3 py-10 text-center text-xs text-[var(--text-muted)]">
+                    <div className="flex flex-col items-center gap-2 px-3 py-12 text-xs text-[var(--text-muted)]">
+                      <Bell size={20} aria-hidden />
                       {notificationFilter === 'all'
                         ? 'No notifications for this account.'
                         : `No ${notificationFilter} notifications.`}
                     </div>
                   ) : (
-                    <div className="space-y-1.5">
+                    <ul>
                       {displayedNotifications.map((item) => {
-                        const typeMeta = getNotificationTypeMeta(item);
+                        const { Icon, tone } = getNotificationTypeMeta(item);
+                        // A system alert opens no page, so its row isn't a button.
+                        const Row = item.targetPath ? 'button' : 'div';
                         return (
-                          <div
+                          <li
                             key={item.id}
-                            className="rounded-xl border px-3 py-3"
-                            onClick={() => handleNotificationClick(item)}
-                            style={{
-                              borderColor: item.isRead ? 'var(--border-subtle)' : typeMeta.border,
-                              backgroundColor: item.isRead
-                                ? 'color-mix(in oklab, var(--control-bg) 55%, transparent)'
-                                : typeMeta.unreadBg,
-                              cursor: item.targetPath ? 'pointer' : 'default',
-                            }}
+                            className={cn(
+                              'group relative border-b last:border-b-0 transition-colors hover:bg-[var(--surface-hover)]',
+                              !item.isRead && 'bg-[var(--unread-bg)]'
+                            )}
+                            style={{ borderColor: 'var(--border-subtle)' }}
                           >
-                            <div className="flex items-start gap-3">
-                              <div
-                                className="mt-0.5 h-9 w-9 rounded-xl border shrink-0 inline-flex items-center justify-center"
+                            <Row
+                              {...(item.targetPath
+                                ? { type: 'button' as const, onClick: () => handleNotificationClick(item) }
+                                : {})}
+                              className={cn(
+                                'flex w-full items-start gap-3 px-4 py-3 text-left',
+                                item.targetPath && 'cursor-pointer'
+                              )}
+                            >
+                              <span
+                                className="mt-0.5 h-9 w-9 rounded-lg shrink-0 inline-flex items-center justify-center"
                                 style={{
-                                  backgroundColor: typeMeta.iconBg,
-                                  borderColor: typeMeta.border,
-                                  color: typeMeta.color,
+                                  backgroundColor: `color-mix(in srgb, ${tone} 12%, transparent)`,
+                                  color: tone,
                                 }}
                               >
-                                <typeMeta.Icon size={17} />
-                              </div>
-
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-start justify-between gap-2">
-                                  <div className="min-w-0">
-                                    {/* Wraps (up to 2 lines) instead of truncating, so long titles stay readable. */}
-                                    <div className="text-[13px] leading-snug font-bold text-[var(--text)] line-clamp-2 break-words">
-                                      {item.title}
-                                    </div>
-
-                                    <div className="mt-1 flex items-center gap-1.5 flex-wrap">
-                                      <span
-                                        className="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-                                        style={{
-                                          color: typeMeta.color,
-                                          backgroundColor: typeMeta.chipBg,
-                                          borderColor: typeMeta.border,
-                                        }}
-                                      >
-                                        {typeMeta.label}
-                                      </span>
-
-                                      {item.applicationNumber ? (
-                                        <span className="text-[11px] uppercase tracking-wide text-[var(--text-muted)]">
-                                          {item.applicationNumber}
-                                        </span>
-                                      ) : null}
-                                    </div>
-
-                                    <div className="text-xs leading-relaxed text-[var(--text-muted)] mt-1.5 break-words">
-                                      {item.message}
-                                    </div>
-                                    <div className="text-[11px] text-[var(--text-muted)] mt-1">
-                                      {formatNotificationTime(item.createdAt)}
-                                    </div>
-                                  </div>
-
-                                  <div className="flex items-center gap-2 shrink-0">
-                                    {!item.isRead && (
-                                      <button
-                                        type="button"
-                                        onClick={(event) => {
-                                          event.stopPropagation();
-                                          markOneAsRead(item.id);
-                                        }}
-                                        className="text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] whitespace-nowrap cursor-pointer"
-                                      >
-                                        Mark read
-                                      </button>
+                                <Icon size={17} />
+                              </span>
+                              <span className="block min-w-0 flex-1">
+                                <span className="flex items-start justify-between gap-3">
+                                  {/* Wraps (up to 2 lines) instead of truncating, so long titles stay readable. */}
+                                  <span
+                                    className={cn(
+                                      'text-[13px] leading-snug text-[var(--text)] line-clamp-2 break-words',
+                                      item.isRead ? 'font-medium' : 'font-bold'
                                     )}
-                                    <button
-                                      type="button"
-                                      aria-label="Dismiss notification"
-                                      onClick={(event) => {
-                                        event.stopPropagation();
-                                        deleteNotification(item.id);
-                                      }}
-                                      className="text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
-                                    >
-                                      <X size={14} />
-                                    </button>
-                                  </div>
-                                </div>
-                              </div>
+                                  >
+                                    {item.title}
+                                  </span>
+                                  <span className="flex shrink-0 items-center gap-1.5 text-[11px] leading-[1.125rem] text-[var(--text-muted)]">
+                                    {formatNotificationTime(item.createdAt)}
+                                    {!item.isRead ? (
+                                      <span
+                                        role="img"
+                                        aria-label="Unread"
+                                        className="h-2 w-2 rounded-full"
+                                        style={{ backgroundColor: 'var(--icon-accent)' }}
+                                      />
+                                    ) : null}
+                                  </span>
+                                </span>
+                                <span className="mt-0.5 block text-xs leading-relaxed text-[var(--text-secondary)] break-words">
+                                  {item.message}
+                                </span>
+                                {/* Right padding keeps this clear of the two action buttons. */}
+                                <span className="mt-1 block pr-16 text-[11px] text-[var(--text-muted)] break-words">
+                                  {getNotificationCategoryLabel(item.eventType || item.category)}
+                                  {item.applicationNumber ? ` · ${item.applicationNumber}` : ''}
+                                </span>
+                              </span>
+                            </Row>
+
+                            {/* Shown on hover or keyboard focus; always there on touch screens. */}
+                            <div className="absolute bottom-2 right-3 flex items-center gap-0.5 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100">
+                              {!item.isRead ? (
+                                <button
+                                  type="button"
+                                  aria-label="Mark as read"
+                                  title="Mark as read"
+                                  onClick={() => markOneAsRead(item.id)}
+                                  className="h-7 w-7 inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--control-bg-hover)] hover:text-[var(--text)] cursor-pointer"
+                                >
+                                  <Check size={15} />
+                                </button>
+                              ) : null}
+                              <button
+                                type="button"
+                                aria-label="Dismiss notification"
+                                title="Dismiss"
+                                onClick={() => deleteNotification(item.id)}
+                                className="h-7 w-7 inline-flex items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--control-bg-hover)] hover:text-[var(--text)] cursor-pointer"
+                              >
+                                <X size={15} />
+                              </button>
                             </div>
-                          </div>
+                          </li>
                         );
                       })}
-                    </div>
+                    </ul>
                   )}
                 </div>
 
-                <div
-                  className="flex items-center justify-center gap-8 px-3 py-2.5 border-t"
-                  style={{ borderColor: 'var(--border-subtle)' }}
-                >
-                  <button
-                    type="button"
-                    onClick={markAllAsRead}
-                    disabled={unreadCount === 0}
-                    className="text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    Mark all as read
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConfirmClearAllOpen(true)}
-                    disabled={visibleNotifications.length === 0}
-                    className="text-xs font-semibold text-[#f87171] hover:text-[#fca5a5] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    Clear all
-                  </button>
-                </div>
+                {visibleNotifications.length > 0 ? (
+                  <div className="border-t px-4 py-2 text-center" style={{ borderColor: 'var(--border-subtle)' }}>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmClearAllOpen(true)}
+                      className="px-2 py-1 text-xs font-semibold text-[var(--errorColor)] hover:underline cursor-pointer"
+                    >
+                      Clear all
+                    </button>
+                  </div>
+                ) : null}
               </div>
             )}
           </div>
@@ -1017,12 +983,12 @@ export function AppHeader({
             <AnimatePresence>
               {userMenuOpen && (
                 <motion.div
-                  className="absolute right-0 mt-2.5 w-56 z-[120]"
+                  className="brand-bar-panel absolute right-0 mt-2.5 w-56 rounded-lg z-[120]"
                   style={{
                     transformOrigin: 'calc(100% - 20px) 0%',
-                    backgroundColor: theme === 'dark' ? '#0f1115' : '#ffffff',
-                    border: '1px solid color-mix(in oklab, var(--border) 70%, transparent)',
-                    boxShadow: '0 4px 12px rgba(0,0,0,.10), 0 1px 3px rgba(0,0,0,.08)',
+                    backgroundColor: 'var(--popover-bg)',
+                    border: '1px solid var(--popover-border)',
+                    boxShadow: 'var(--popover-shadow)',
                   }}
                   initial={{ opacity: 0, scale: 0.92 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -1032,9 +998,9 @@ export function AppHeader({
                   <span
                     className="absolute -top-[5px] right-[15px] h-2.5 w-2.5 rotate-45"
                     style={{
-                      backgroundColor: theme === 'dark' ? '#0f1115' : '#ffffff',
-                      borderLeft: '1px solid color-mix(in oklab, var(--border) 70%, transparent)',
-                      borderTop: '1px solid color-mix(in oklab, var(--border) 70%, transparent)',
+                      backgroundColor: 'var(--popover-bg)',
+                      borderLeft: '1px solid var(--popover-border)',
+                      borderTop: '1px solid var(--popover-border)',
                     }}
                   />
                   <div className="relative py-1.5">

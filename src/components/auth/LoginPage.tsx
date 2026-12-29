@@ -175,8 +175,8 @@ function SignInPanelBackdrop({ tone }: { tone: 'light' | 'dark' }) {
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="signin-glow-orange" cx="0" cy="1" r="0.75">
-            <stop offset="0" stopColor="#F7931E" stopOpacity="0.28" />
-            <stop offset="1" stopColor="#F7931E" stopOpacity="0" />
+            <stop offset="0" stopColor="var(--signin-accent)" stopOpacity="0.28" />
+            <stop offset="1" stopColor="var(--signin-accent)" stopOpacity="0" />
           </radialGradient>
           <radialGradient id="signin-glow-blue" cx="1" cy="0" r="0.8">
             <stop offset="0" stopColor={dark ? '#ffffff' : '#7C8CFF'} stopOpacity={dark ? 0.07 : 0.32} />
@@ -221,7 +221,7 @@ function SignInPanelBackdrop({ tone }: { tone: 'light' | 'dark' }) {
           cy="1080"
           r="480"
           fill="none"
-          stroke="#F7931E"
+          stroke="var(--signin-accent)"
           strokeOpacity="0.55"
           strokeWidth="2"
           strokeDasharray="120 2900"
@@ -542,7 +542,7 @@ export function LoginPage(props: {
             the sign-in header: navy in light mode, surface in dark. */}
         <motion.div
           className="absolute inset-0 pointer-events-none"
-          style={{ backgroundColor: theme === 'light' ? '#282974' : 'var(--surface)' }}
+          style={{ backgroundColor: theme === 'light' ? 'var(--brand-navy)' : 'var(--surface)' }}
           initial={false}
           animate={{ opacity: mobileFormOpen ? 1 : 0 }}
           transition={{ duration: 0.5 }}
@@ -571,7 +571,7 @@ export function LoginPage(props: {
               <h1 className="mb-6">
                 <span
                   className={`block ${longName ? 'text-4xl sm:text-5xl' : 'text-6xl sm:text-7xl'} font-bold leading-[0.95] tracking-tighter [overflow-wrap:anywhere]`}
-                  style={theme === 'light' ? { color: '#282974' } : undefined}
+                  style={theme === 'light' ? { color: 'var(--brand-navy)' } : undefined}
                 >
                   {brand.portal_name}
                 </span>
@@ -604,8 +604,8 @@ export function LoginPage(props: {
                 className="w-full sm:w-auto sm:px-12 font-bold py-4 rounded-xl active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-xl min-h-[48px] cursor-pointer"
                 style={
                   theme === 'light'
-                    ? { backgroundColor: '#282974', color: '#ffffff', boxShadow: '0 10px 30px rgba(40, 41, 116, 0.3)' }
-                    : { backgroundColor: '#ffffff', color: '#282974', boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)' }
+                    ? { backgroundColor: 'var(--brand-navy)', color: '#ffffff', boxShadow: '0 10px 30px color-mix(in srgb, var(--brand-navy) 30%, transparent)' }
+                    : { backgroundColor: '#ffffff', color: 'var(--brand-navy)', boxShadow: '0 10px 30px rgba(0, 0, 0, 0.35)' }
                 }
               >
                 Continue
@@ -697,7 +697,7 @@ export function LoginPage(props: {
                   longName ? 'text-4xl xl:text-5xl 2xl:text-6xl' : 'text-5xl md:text-6xl xl:text-7xl 2xl:text-8xl'
                 } font-bold leading-[0.95] tracking-tighter [overflow-wrap:anywhere]`}
                 // Same navy as the light-mode sign-in panel.
-                style={theme === 'light' ? { color: '#282974' } : undefined}
+                style={theme === 'light' ? { color: 'var(--brand-navy)' } : undefined}
               >
                 {brand.portal_name}
               </span>
@@ -739,7 +739,7 @@ export function LoginPage(props: {
         // the sheet's rounded corners on mobile.
         style={
           theme === 'light'
-            ? { backgroundColor: '#282974', borderColor: 'rgba(255, 255, 255, 0.12)' }
+            ? { backgroundColor: 'var(--brand-navy)', borderColor: 'rgba(255, 255, 255, 0.12)' }
             : { backgroundColor: 'var(--background)', borderColor: 'var(--border)' }
         }
         inert={!formRevealed || undefined}
@@ -751,17 +751,17 @@ export function LoginPage(props: {
         style={
           theme === 'light'
             ? ({
-            backgroundColor: '#282974',
+            backgroundColor: 'var(--brand-navy)',
             color: '#ffffff',
             '--text': '#ffffff',
             '--foreground': '#ffffff',
             '--text-secondary': 'rgba(255, 255, 255, 0.72)',
             '--input-bg': 'rgba(255, 255, 255, 0.08)',
             // 8% white flattened over the navy, for autofilled inputs.
-            '--input-autofill-bg': '#393a7f',
+            '--input-autofill-bg': 'color-mix(in srgb, #ffffff 8%, var(--brand-navy))',
             '--input-border': 'rgba(255, 255, 255, 0.22)',
             '--nav-active-bg': '#ffffff',
-            '--nav-active-text': '#282974',
+            '--nav-active-text': 'var(--brand-navy)',
           } as React.CSSProperties)
             : undefined
         }

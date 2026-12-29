@@ -208,10 +208,25 @@ function setLinkHref(selector: string, href: string | null, type?: string) {
   });
 }
 
+let pageTitle: string | null = null;
+
+function applyTitle(s: PublicSiteSettings) {
+  if (typeof document === 'undefined') return;
+  const base = s.branding.tab_title || DEFAULT_SITE_SETTINGS.branding.tab_title;
+  document.title = pageTitle ? `${pageTitle} · ${base}` : base;
+}
+
+/** Names the open page in the browser tab ("Evaluation Queue · CIAC"), so
+ * several tabs can be told apart. null = the portal's tab title alone. */
+export function setPageTitle(name: string | null) {
+  pageTitle = name || null;
+  applyTitle(current);
+}
+
 /** Browser tab title, favicon, home-screen name and manifest. */
 function applyDocumentBranding(s: PublicSiteSettings) {
   if (typeof document === 'undefined') return;
-  document.title = s.branding.tab_title || DEFAULT_SITE_SETTINGS.branding.tab_title;
+  applyTitle(s);
   const fav = s.assets.favicon;
   setLinkHref('link[rel="icon"], link[rel="shortcut icon"], link[rel="apple-touch-icon"]', fav.url, fav.type);
   document.querySelector('meta[name="apple-mobile-web-app-title"]')?.setAttribute('content', s.branding.portal_name);

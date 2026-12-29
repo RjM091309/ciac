@@ -11,6 +11,7 @@ import { useControlPanelAccess } from '../../context/ControlPanelAccessContext';
 import { useLiveRefresh } from '../../lib/liveData';
 import { LocatorUsersManagement } from '../settings/LocatorUsersManagement';
 import { IntakeLetterLink, fmtIntakeDate, type Intake } from './intakeShared';
+import { TOOLBAR_BTN_PRIMARY } from '../ui/buttons';
 
 // New Proponent: the letter (hard copy) comes in, BDO Level 1 records the
 // business name, scans in the letter and picks the BDO Level 2. That Level 2
@@ -197,7 +198,7 @@ export function ProponentIntake() {
           </div>
           {manager && canAdd ? (
             <button
-              className="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold shadow-sm cursor-pointer"
+              className={TOOLBAR_BTN_PRIMARY}
               style={{ backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }}
               onClick={openNew}
             >

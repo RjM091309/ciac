@@ -158,7 +158,7 @@ export function ProponentBottomNav({
         {active && (
           <span
             className="absolute bottom-0 rounded-full"
-            style={{ width: 22, height: 3, backgroundColor: 'var(--nav-active-bg)' }}
+            style={{ width: 22, height: 3, backgroundColor: 'var(--nav-active-mark)' }}
           />
         )}
       </button>
@@ -212,7 +212,7 @@ export function ProponentBottomNav({
           {moreOpen && (
             <span
               className="absolute bottom-0 rounded-full"
-              style={{ width: 22, height: 3, backgroundColor: 'var(--nav-active-bg)' }}
+              style={{ width: 22, height: 3, backgroundColor: 'var(--nav-active-mark)' }}
             />
           )}
         </button>

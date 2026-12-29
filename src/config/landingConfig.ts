@@ -16,6 +16,9 @@ export type LandingConfig = {
   // Administrators only, always: Control Panel never lists it as a menu a
   // role can be given (the server refuses everyone else regardless).
   adminOnly?: boolean;
+  // A key that opens no page and has no sidebar link: it only grants access
+  // to data. Control Panel shows this line instead of "Visible in sidebar".
+  accessOnly?: string;
   stats: { label: string; value: string; hint?: string }[];
   table: {
     columns: string[];
@@ -53,7 +56,8 @@ export const LANDING_CONFIG: Record<AppView, LandingConfig> = {
     table: { columns: [], rows: [] },
   },
   'applications:new': {
-    title: 'New Applications Directory',
+    title: 'New Applications (access only)',
+    accessOnly: 'New applications in search, notifications and dashboard lists · no page of its own',
     description: 'Recently submitted direct lease applications waiting for initial review.',
     badge: 'Applications',
     icon: FileCheck,
@@ -72,7 +76,7 @@ export const LANDING_CONFIG: Record<AppView, LandingConfig> = {
     },
   },
   'assessment:queue': {
-    title: 'Assessment & Evaluation',
+    title: 'Evaluation Queue',
     description: 'Review submitted applications, evaluate documentary and regulatory compliance, assess fees and charges, record findings, and assign evaluators.',
     badge: 'Assessment',
     icon: FileCheck,
@@ -373,6 +377,7 @@ export const LANDING_CONFIG: Record<AppView, LandingConfig> = {
     description: 'Logins, account changes, and permission changes — for monitoring and compliance review.',
     badge: 'Security',
     icon: FileCheck,
+    adminOnly: true,
     stats: [],
     table: { columns: [], rows: [] },
   },
@@ -381,6 +386,7 @@ export const LANDING_CONFIG: Record<AppView, LandingConfig> = {
     description: 'Configure role-based access to sidebar menus and CRUD-capable modules.',
     badge: 'Configuration',
     icon: FileCheck,
+    adminOnly: true,
     stats: [
       { label: 'Tabs', value: '2' },
       { label: 'Role Source', value: 'roles table' },

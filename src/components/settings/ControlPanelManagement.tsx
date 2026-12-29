@@ -110,6 +110,17 @@ function widgetDescription(key: string, queue: QueueKind): string {
   }
 }
 
+/** A stat card's name as the role's own dashboard shows it (the "Total" card
+ * is named after the queue the role works — see OfficerDashboard's copy). */
+function statCardLabel(key: string, label: string, queue: QueueKind): string {
+  if (key !== 'dashboard:stats:total') return label;
+  return queue === 'approval'
+    ? 'Total Renewals'
+    : queue === 'assessment'
+      ? 'Total Assigned (Manager: New Applications)'
+      : 'Total Applications';
+}
+
 type CrudFlag = 'can_add' | 'can_edit' | 'can_delete';
 const CRUD_FLAGS: readonly (readonly [CrudFlag, string, 'add' | 'edit' | 'delete'])[] = [
   ['can_add', 'Add', 'add'],
@@ -620,7 +631,15 @@ export function ControlPanelManagement({ locationSearch }: { locationSearch?: st
         <TreeNodeCard
           active={enabled}
           title={item.label}
-          subtitle={enabled ? 'Visible in sidebar' : 'Hidden'}
+          subtitle={
+            (LANDING_CONFIG as any)[item.key]?.accessOnly
+              ? enabled
+                ? (LANDING_CONFIG as any)[item.key].accessOnly
+                : 'No access'
+              : enabled
+                ? 'Visible in sidebar'
+                : 'Hidden'
+          }
           trailing={
             <PermissionToggle
               aria-label={`${item.label} sidebar visible`}
@@ -887,13 +906,13 @@ export function ControlPanelManagement({ locationSearch }: { locationSearch?: st
                       {statChildren.map((c) => (
                         <li key={c.key} className="flex items-center gap-2.5 min-w-0">
                           <PermissionToggle
-                            aria-label={`Show ${c.label} card`}
+                            aria-label={`Show ${statCardLabel(c.key, c.label, queue)} card`}
                             checked={widgetOn(c.key)}
                             disabled={!statsOn}
                             onChange={(next) => setWidget(c.key, next)}
                           />
                           <span className="text-[11px] font-medium truncate" style={{ color: 'var(--text)' }}>
-                            {c.label}
+                            {statCardLabel(c.key, c.label, queue)}
                           </span>
                         </li>
                       ))}
@@ -939,8 +958,8 @@ export function ControlPanelManagement({ locationSearch }: { locationSearch?: st
         <div
           role="tablist"
           aria-label="Control Panel Tabs"
-          className="flex rounded-xl border p-1"
-          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--control-bg)' }}
+          className="flex rounded-xl p-1"
+          style={{ backgroundColor: 'var(--tabs-bg)' }}
         >
           {tabs.map(([key, caption, title, shortTitle, tabDirty]) => (
             <button

@@ -1,13 +1,22 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { readFileSync } from 'fs';
 import path from 'path';
 import {defineConfig, loadEnv} from 'vite';
+
+// Shown in the footer (AppFooter.tsx). package.json is the one place the
+// version is written; the build time is stamped on every build.
+const { version } = JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf8'));
 
 export default defineConfig(({mode}) => {
   const env = loadEnv(mode, '.', '');
   const backendTarget = env.VITE_BACKEND_URL || 'http://127.0.0.1:2501';
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      __APP_VERSION__: JSON.stringify(version),
+      __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

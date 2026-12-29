@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import {
   BarChart3,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   ClipboardCheck,
   FileCheck,
   FilePlus2,
@@ -9,6 +11,7 @@ import {
   LayoutDashboard,
   LogOut,
   RefreshCw,
+  SearchCheck,
   Settings,
   UserRound,
   ShieldCheck,
@@ -18,6 +21,8 @@ import {
 import { useControlPanelAccess } from '../context/ControlPanelAccessContext';
 import { useBottomNavTabs } from './proponent/ProponentBottomNav';
 import { SheetRow, SheetRowGroup, SheetSection, SheetTile, SheetTileGrid } from './MobileMenuSheet';
+import { NavItem } from './ui/NavItem';
+import { RailFlyout } from './ui/RailFlyout';
 import { cn } from '../lib/utils';
 import type { AppView } from '../layout/AppLayout';
 
@@ -49,14 +54,20 @@ const SidebarItem = ({
   label,
   active,
   onClick,
+  href,
   hasSubmenu,
+  flyoutItems,
   collapsed,
 }: {
   icon: any;
   label: string;
   active?: boolean;
   onClick: () => void;
+  /** The page's URL: makes the row a real link (right-click / Ctrl+click → new tab). */
+  href?: string;
   hasSubmenu?: boolean;
+  /** Collapsed sidebar only: the pages listed in the panel beside the icon. */
+  flyoutItems?: SidebarLeaf[];
   collapsed?: boolean;
 }) => {
   const [shimmer, setShimmer] = useState(false);
@@ -70,54 +81,62 @@ const SidebarItem = ({
   };
 
   return (
-    <button
-      onClick={handleClick}
-      className={cn(
-        'flex items-center rounded-lg transition-all duration-200 w-full group cursor-pointer',
-        collapsed ? 'justify-center px-1.5 py-2.5' : 'justify-start gap-3 px-3 py-2',
-        active
-          ? 'shadow-sm text-[var(--nav-active-text)]'
-          : 'text-secondary hover:text-[var(--text)] hover:bg-[var(--selected-bg)]',
-        shimmer && 'shimmer-badge',
-      )}
-      style={active ? { backgroundColor: 'var(--nav-active-bg)' } : undefined}
-    >
-      <Icon
-        size={18}
+    <RailFlyout enabled={Boolean(collapsed)} label={label} items={flyoutItems}>
+      <NavItem
+        href={href}
+        onActivate={handleClick}
+        aria-label={collapsed ? label : undefined}
+        aria-current={active && !hasSubmenu ? 'page' : undefined}
+        aria-haspopup={collapsed && flyoutItems ? 'menu' : undefined}
         className={cn(
-          'transition-colors',
-          active ? 'text-[var(--nav-active-text)]' : 'text-secondary group-hover:text-[var(--text)]',
+          'flex items-center rounded-lg transition-all duration-200 w-full group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--side-sub-active-text)]',
+          collapsed ? 'justify-center px-1.5 py-2.5' : 'justify-start gap-3 px-3 py-2',
+          active
+            ? 'text-[var(--side-active-text)]'
+            : 'text-secondary hover:text-[var(--text)] hover:bg-[var(--selected-bg)]',
+          shimmer && 'shimmer-badge',
         )}
-      />
-      {!collapsed && (
-        <>
-          <span className="flex-1 text-left text-[13px] font-medium tracking-tight leading-snug whitespace-nowrap overflow-hidden text-ellipsis">
-            {label}
-          </span>
-          {hasSubmenu && (
-            <ChevronRight
-              size={14}
-              className={cn(
-                'transition-transform transition-colors opacity-70',
-                active && 'rotate-90',
-                active ? 'text-[var(--nav-active-text)]' : 'text-secondary group-hover:text-[var(--text)]',
-              )}
-            />
+        style={active ? { backgroundColor: 'var(--side-active-bg)' } : undefined}
+      >
+        <Icon
+          size={18}
+          className={cn(
+            'transition-colors',
+            active ? 'text-[var(--side-active-text)]' : 'text-secondary group-hover:text-[var(--text)]',
           )}
-        </>
-      )}
-    </button>
+        />
+        {!collapsed && (
+          <>
+            <span className="flex-1 text-left text-[length:var(--nav-text-size)] font-medium tracking-tight leading-snug whitespace-nowrap overflow-hidden text-ellipsis">
+              {label}
+            </span>
+            {hasSubmenu && (
+              <ChevronRight
+                size={14}
+                className={cn(
+                  'transition-transform transition-colors opacity-70',
+                  active && 'rotate-90',
+                  active ? 'text-[var(--side-active-text)]' : 'text-secondary group-hover:text-[var(--text)]',
+                )}
+              />
+            )}
+          </>
+        )}
+      </NavItem>
+    </RailFlyout>
   );
 };
 
 const SidebarSubItem = ({
   label,
   onClick,
+  href,
   active,
   icon: Icon,
 }: {
   label: string;
   onClick?: () => void;
+  href?: string;
   active?: boolean;
   /** Optional — most dropdowns just use the plain bullet below; a group
    * whose items are distinct enough to earn their own icon (e.g. Operations
@@ -125,11 +144,13 @@ const SidebarSubItem = ({
   icon?: any;
 }) => {
   return (
-    <button
-      onClick={onClick}
+    <NavItem
+      href={href}
+      onActivate={() => onClick?.()}
+      aria-current={active ? 'page' : undefined}
       className={cn(
         'group w-full flex items-center gap-2 pl-9 pr-3 py-1.5 rounded-lg text-[12px] hover:text-[var(--text)] transition-colors cursor-pointer',
-        active ? 'text-[var(--text)]' : 'text-[var(--text-muted)]',
+        active ? 'font-semibold text-[var(--side-sub-active-text)]' : 'text-[var(--text-muted)]',
       )}
     >
       {Icon ? (
@@ -138,14 +159,14 @@ const SidebarSubItem = ({
         <span
           className={cn(
             'w-1.5 h-1.5 rounded-full transition-colors',
-            active ? 'bg-[var(--text)]' : 'bg-[var(--text-muted)] group-hover:bg-[var(--text)]',
+            active ? 'bg-[var(--side-sub-active-text)]' : 'bg-[var(--text-muted)] group-hover:bg-[var(--text)]',
           )}
         />
       )}
       <span className="flex-1 text-left leading-snug whitespace-nowrap overflow-hidden text-ellipsis">
         {label}
       </span>
-    </button>
+    </NavItem>
   );
 };
 
@@ -179,7 +200,7 @@ const SidebarDropdown = ({
   );
 };
 
-type SidebarLeaf = { key: string; label: string; active: boolean; onClick: () => void; icon?: any };
+type SidebarLeaf = { key: string; label: string; active: boolean; onClick: () => void; icon?: any; href?: string };
 
 /** Stands in for a lucide icon component so SidebarItem can render a plain
  * bullet — used for flattened leaf rows, which don't each need their own
@@ -244,11 +265,34 @@ const SidebarSection = ({
         icon={icon}
         label={label}
         active={only.active}
+        href={only.href}
         onClick={() => {
           onDirectSelect?.();
           only.onClick();
         }}
         collapsed={collapsed}
+      />
+    );
+  }
+
+  // Collapsed: one icon per group, its pages in a panel beside it (flat roles
+  // too — their rows would otherwise be a column of identical dots).
+  if (collapsed) {
+    const only = items.length === 1 ? items[0] : null;
+    return (
+      <SidebarItem
+        icon={icon}
+        label={only ? only.label : label}
+        active={items.some((item) => item.active)}
+        href={only?.href}
+        hasSubmenu={!only}
+        flyoutItems={only ? undefined : items}
+        onClick={() => {
+          if (!only) return; // RailFlyout opens the panel
+          onDirectSelect?.();
+          only.onClick();
+        }}
+        collapsed
       />
     );
   }
@@ -262,6 +306,7 @@ const SidebarSection = ({
             icon={DotIcon}
             label={item.label}
             active={item.active}
+            href={item.href}
             onClick={() => {
               onDirectSelect?.();
               item.onClick();
@@ -276,7 +321,7 @@ const SidebarSection = ({
   return (
     <SidebarDropdown icon={icon} label={label} collapsed={collapsed} isOpen={isOpen} onToggle={onToggle}>
       {items.map((item) => (
-        <SidebarSubItem key={item.key} label={item.label} active={item.active} onClick={item.onClick} icon={item.icon} />
+        <SidebarSubItem key={item.key} label={item.label} active={item.active} onClick={item.onClick} href={item.href} icon={item.icon} />
       ))}
     </SidebarDropdown>
   );
@@ -291,9 +336,12 @@ export function AppSidebar({
   variant = 'default',
   permissionOverride,
   accountActions,
+  viewHref,
 }: {
   view: string;
   onViewChange: (view: string) => void;
+  /** A page's URL, so its row is a real link that can open in a new tab. */
+  viewHref?: (view: string) => string | undefined;
   onLogout: () => void;
   collapsed?: boolean;
   /** Desktop sidebar: the collapse/expand toggle in its footer. */
@@ -390,6 +438,8 @@ export function AppSidebar({
   // registered locator — renewals are a separate, later-in-time track.
   // New Application has no page of its own anymore — a locator account and
   // its one application are created together on Locator Accounts.
+  const withHref = (item: any): SidebarLeaf => ({ ...item, href: viewHref?.(item.key) });
+
   const applicationsItems: SidebarLeaf[] = [
     canView('applications:proponent-intake') && { key: 'applications:proponent-intake', label: 'New Proponent', active: view === 'applications:proponent-intake', onClick: () => onViewChange('applications:proponent-intake'), icon: FilePlus2 },
     canView('assessment:queue') && { key: 'assessment:queue', label: 'Evaluation Queue', active: view === 'assessment:queue', onClick: () => onViewChange('assessment:queue'), icon: ClipboardCheck },
@@ -399,11 +449,11 @@ export function AppSidebar({
     // renewal); Renewal Queue = the Account Officer's renewal review.
     canView('compliance:permits') && { key: 'compliance:permits', label: 'Renewal Tracking', active: view === 'compliance:permits', onClick: () => onViewChange('compliance:permits'), icon: ShieldCheck },
     canView('applications:renewals') && { key: 'applications:renewals', label: 'Renewal Queue', active: view === 'applications:renewals', onClick: () => onViewChange('applications:renewals'), icon: RefreshCw },
-  ].filter(Boolean) as SidebarLeaf[];
+  ].filter(Boolean).map(withHref) as SidebarLeaf[];
 
   const complianceInspectionItems: SidebarLeaf[] = [
     canView('compliance:inspections') && { key: 'compliance:inspections', label: 'Inspections & Monitoring', active: view === 'compliance:inspections', onClick: () => onViewChange('compliance:inspections') },
-  ].filter(Boolean) as SidebarLeaf[];
+  ].filter(Boolean).map(withHref) as SidebarLeaf[];
 
   // Permits moved under Applications as "Renewal Tracking".
   const permitsItems: SidebarLeaf[] = [];
@@ -416,7 +466,7 @@ export function AppSidebar({
     showPortalSettings && { key: 'settings:portal', label: 'Portal Settings', active: view === 'settings:portal', onClick: () => onViewChange('settings:portal') },
     // Any role given it in Control Panel (view only).
     canView('settings:workflow') && { key: 'settings:workflow', label: 'Workflow Topology', active: view === 'settings:workflow', onClick: () => onViewChange('settings:workflow') },
-  ].filter(Boolean) as SidebarLeaf[];
+  ].filter(Boolean).map(withHref) as SidebarLeaf[];
 
   const fileMaintenanceItems: SidebarLeaf[] = [
     canView('applications:requirements') && { key: 'applications:requirements', label: 'Requirements', active: view === 'applications:requirements', onClick: () => onViewChange('applications:requirements') },
@@ -425,7 +475,7 @@ export function AppSidebar({
     canView('settings:building') && { key: 'settings:building', label: 'Building', active: view === 'settings:building', onClick: () => onViewChange('settings:building') },
     canView('settings:land-use') && { key: 'settings:land-use', label: 'Land Use', active: view === 'settings:land-use', onClick: () => onViewChange('settings:land-use') },
     canView('settings:property-types') && { key: 'settings:property-types', label: 'Type of Property', active: view === 'settings:property-types', onClick: () => onViewChange('settings:property-types') },
-  ].filter(Boolean) as SidebarLeaf[];
+  ].filter(Boolean).map(withHref) as SidebarLeaf[];
 
   const dropdownItems: Record<string, SidebarLeaf[]> = {
     'compliance-inspection': complianceInspectionItems,
@@ -454,7 +504,7 @@ export function AppSidebar({
       'settings:proponents': { label: 'Registered Locator', icon: Users },
       'assessment:queue': { label: 'Evaluation Queue', icon: ClipboardCheck },
       'approval:queue': { label: 'Approved Queue', icon: Stamp },
-      'compliance:inspections': { label: 'Compliance & Inspection', icon: ClipboardCheck },
+      'compliance:inspections': { label: 'Compliance & Inspection', icon: SearchCheck },
       'compliance:permits': { label: 'Renewal Tracking', icon: ShieldCheck },
       'reports:analytics': { label: 'Reports & Analytics', icon: BarChart3 },
     };
@@ -533,8 +583,7 @@ export function AppSidebar({
         className={cn('rounded-2xl overflow-hidden flex flex-col', isDrawer ? 'h-full min-h-0' : 'h-full')}
         style={{
           backgroundColor: 'var(--surface)',
-          boxShadow:
-            '0 8px 20px rgba(0,0,0,0.18), 0 0 0 1px color-mix(in oklab, var(--border-subtle) 70%, transparent)',
+          boxShadow: 'var(--panel-shadow)',
         }}
       >
         <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden sidebar-scroll px-3 py-5 flex flex-col items-stretch">
@@ -545,6 +594,7 @@ export function AppSidebar({
                 icon={LayoutDashboard}
                 label="Dashboard"
                 active={view === 'dashboard'}
+                href={viewHref?.('dashboard')}
                 onClick={withClose(() => onViewChange('dashboard'))}
                 collapsed={collapsed}
               />
@@ -561,6 +611,7 @@ export function AppSidebar({
                   icon={item.icon || FileCheck}
                   label={item.label}
                   active={item.active}
+                  href={item.href}
                   onClick={withClose(item.onClick)}
                   collapsed={collapsed}
                 />
@@ -573,7 +624,7 @@ export function AppSidebar({
           <SidebarGroup title="Compliance" collapsed={collapsed}>
             <div className="flex flex-col gap-1.5">
               <SidebarSection
-                icon={ClipboardCheck}
+                icon={SearchCheck}
                 label="Compliance & Inspection"
                 items={complianceInspectionItems}
                 flat={flat}
@@ -593,6 +644,7 @@ export function AppSidebar({
                 icon={BarChart3}
                 label="Reports & Analytics"
                 active={view === 'reports:analytics'}
+                href={viewHref?.('reports:analytics')}
                 onClick={withClose(() => onViewChange('reports:analytics'))}
                 collapsed={collapsed}
               />
@@ -640,32 +692,28 @@ export function AppSidebar({
         </nav>
 
         <div
-          className="px-3 py-3 border-t"
+          className="px-3 py-3"
           style={{
             backgroundColor: 'color-mix(in oklab, var(--control-bg) 60%, transparent)',
-            borderColor: 'var(--border-subtle)',
           }}
         >
           {/* Collapse/expand toggle (moved here from the header). Logout
               lives in the header's account menu on desktop, and in the
               mobile sheet's Account section. */}
-          <button
-            type="button"
-            onClick={onToggleCollapse}
-            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="flex items-center justify-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 w-full text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
-            style={{
-              backgroundColor: 'color-mix(in oklab, var(--control-bg) 88%, transparent)',
-            }}
-          >
-            <span className="flex flex-col items-center justify-center gap-[3px] w-4 h-4 shrink-0" aria-hidden>
-              <span className="w-3.5 h-0.5 rounded-full bg-current" />
-              <span className="w-3.5 h-0.5 rounded-full bg-current" />
-              <span className="w-3.5 h-0.5 rounded-full bg-current" />
-            </span>
-            {!collapsed && <span className="text-[13px] font-medium">Collapse</span>}
-          </button>
+          <RailFlyout enabled={Boolean(collapsed)} label="Expand sidebar">
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+              className="flex items-center justify-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 w-full text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+              style={{
+                backgroundColor: 'color-mix(in oklab, var(--control-bg) 88%, transparent)',
+              }}
+            >
+              {collapsed ? <ChevronsRight size={18} aria-hidden /> : <ChevronsLeft size={18} aria-hidden />}
+              {!collapsed && <span className="text-[length:var(--nav-text-size)] font-medium">Collapse</span>}
+            </button>
+          </RailFlyout>
         </div>
       </div>
     </aside>

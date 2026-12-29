@@ -194,7 +194,7 @@ export function QuickTasksCard({ className, preview }: { className?: string; pre
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className="flex-1 py-2.5 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-lg text-[10px] font-bold transition-colors cursor-pointer"
+            className="flex-1 py-2.5 sm:py-2 min-h-[44px] sm:min-h-0 rounded-lg text-[length:var(--nav-text-size)] font-semibold transition-colors cursor-pointer"
             style={
               tab === key
                 ? { backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' }
@@ -291,11 +291,11 @@ export function QuickTasksCard({ className, preview }: { className?: string; pre
 
 /* -------------------------- Requirements Overview ------------------------- */
 
-const RING_COLORS = ['#3b82f6', '#22c55e', '#f59e0b', '#a855f7'];
+const RING_COLORS = ['var(--ring-1)', 'var(--ring-2)', 'var(--ring-3)', '#a855f7'];
 const CATEGORY_ICON_COLORS = [
-  { color: 'text-blue-400', bgColor: 'bg-blue-400/10' },
-  { color: 'text-emerald-400', bgColor: 'bg-emerald-400/10' },
-  { color: 'text-amber-400', bgColor: 'bg-amber-400/10' },
+  { color: 'text-[var(--cat-1)]', bgColor: 'bg-[color-mix(in_oklab,var(--cat-1)_10%,transparent)]' },
+  { color: 'text-[var(--cat-2)]', bgColor: 'bg-[color-mix(in_oklab,var(--cat-2)_10%,transparent)]' },
+  { color: 'text-[var(--cat-3)]', bgColor: 'bg-[color-mix(in_oklab,var(--cat-3)_10%,transparent)]' },
   { color: 'text-secondary', bgColor: 'bg-zinc-500/10' },
 ];
 
@@ -317,7 +317,7 @@ const RadialProgress = ({
 
   return (
     <g className="transform -rotate-90 origin-center">
-      <circle cx="120" cy="120" r={radius} fill="transparent" stroke="#1e293b" strokeWidth={strokeWidth} className="opacity-30" />
+      <circle cx="120" cy="120" r={radius} fill="transparent" stroke="var(--ring-track)" strokeWidth={strokeWidth} />
       <motion.circle
         cx="120"
         cy="120"
@@ -696,7 +696,7 @@ export function AttentionCard({
                 key={chip.key}
                 type="button"
                 onClick={() => setFilter(chip.key)}
-                className="text-[10px] font-semibold px-2 py-0.5 rounded-full border transition-colors"
+                className="text-xs font-semibold px-3 py-1 rounded-full border transition-colors cursor-pointer"
                 style={
                   activeChip
                     ? { backgroundColor: chip.bg, color: chip.color, borderColor: 'transparent' }
@@ -929,7 +929,7 @@ const PERIOD_LABELS: Record<Period, string> = {
 const tooltipStyle = {
   backgroundColor: 'var(--surface)',
   border: '1px solid var(--border-subtle)',
-  borderRadius: '12px',
+  borderRadius: 'var(--radius-xl)',
   fontSize: '10px',
   color: 'var(--text)',
 };
@@ -973,7 +973,7 @@ export function PipelineChartCard({
               aria-label={PERIOD_LABELS[p]}
               title={PERIOD_LABELS[p]}
               onClick={() => setPeriod(p)}
-              className="min-w-[32px] min-h-[32px] sm:min-w-0 sm:min-h-0 px-2 py-1 rounded-md text-[10px] sm:text-[9px] font-bold uppercase tracking-wide transition-colors cursor-pointer"
+              className="min-w-[32px] min-h-[32px] sm:min-w-[28px] sm:min-h-[28px] px-2 py-1 rounded-md text-xs font-bold uppercase tracking-wide transition-colors cursor-pointer"
               style={period === p ? { backgroundColor: 'var(--nav-active-bg)', color: 'var(--nav-active-text)' } : { color: 'var(--text-muted)' }}
             >
               {p.slice(0, 1)}

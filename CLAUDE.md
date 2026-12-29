@@ -33,6 +33,7 @@ Load the `ciac-project` skill before changing the application workflow, permissi
 - Send errors with `publicErrorMessage(error)`, never raw `error.message`.
 - Never build SQL from client text; use parameters. Custom Report columns come from the server-side catalog.
 - A new external script, font or API origin must be added to the nginx CSP, on the dev box and in `docs/DEPLOY-WINDOWS.md`.
+- Colors, corners, shadows and menu text size come from the variables in `src/index.css` (source block at the top: `--brand-*`, `--app-radius`, `--nav-text-size`). Never write a hex color, a px radius or a custom shadow in a component; if a value is missing, add a variable there for light and dark.
 - For hierarchical browsing use an expandable tree, not sliding side-by-side panels. Check dark mode.
 
 ## Keep docs in step
