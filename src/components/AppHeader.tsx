@@ -798,7 +798,7 @@ export function AppHeader({
                 </div>
 
                 <div
-                  className="max-h-[min(65vh,30rem)] overflow-y-auto border-t custom-scrollbar"
+                  className="max-h-[min(65vh,30rem)] overflow-y-auto border-t hover-scrollbar"
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   {displayedNotifications.length === 0 ? (
